@@ -43,6 +43,9 @@ body.quiz #quiz,body.res #res,body.err #err{display:block}body.quiz #home,body.r
 .tile{aspect-ratio:1;min-width:0;border:5px solid #222;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;color:#111;transition:opacity .25s,filter .25s}
 .tile i{flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,6vw,64px);line-height:1}
 .tile b{background:#222;color:#fff;font:700 clamp(8px,1.25vw,13px) Montserrat,sans-serif;text-transform:uppercase;text-align:center;padding:4px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tip{position:absolute;z-index:50;max-width:min(300px,calc(100vw - 16px));background:#222;color:#fff;font:15px/1.35 Roboto,sans-serif;padding:9px 12px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none}
+#tip b{display:block;font:700 14px Montserrat,sans-serif;text-transform:uppercase;margin-bottom:3px}
+[data-tip]{cursor:help}[data-tip]:focus-visible{outline:3px solid #222;outline-offset:2px}
 .tile.off{opacity:.22;filter:grayscale(1)}
 .go2{margin-top:14px}
 @media(max-width:600px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{border-width:3px;border-radius:8px}.seg button{font-size:12px}}
@@ -142,6 +145,8 @@ function parse(text){
       else if(lab)C.labels.push([+lab[1],v]);
       else bad(n,t,`Unknown setting "${m[1].trim()}"`);
       return}
+    const ab=t.match(/^about\s*:\s*(.*)$/i);
+    if(ab){if(ax)ax.about=ab[1].trim();return}
     const side=t.match(/^(left|right)\s*:\s*(.*)$/i);
     if(side){if(!ax)return;const [name,icon,col]=side[2].split("|").map(x=>x.trim());
       if(!name){bad(n,t,"Give this end a name");return}
@@ -186,6 +191,17 @@ const ofLen=t=>{const qs=C.qs.filter(q=>q.len<=t);if(C.order!="mixed")return qs;
   const g=C.axes.map(a=>qs.filter(q=>q.eff[0].ax==a)),out=[];for(let k=0;out.length<qs.length;k++)g.forEach(x=>{if(x[k])out.push(x[k])});return out};
 const axesOf=t=>C.axes.filter(a=>C.qs.some(q=>q.len<=t&&q.eff.some(e=>e.ax==a)));
 const icon=e=>e.icon?`<i class="mdi mdi-${esc(e.icon)}"></i>`:"";
+const tip=a=>a.about?` data-tip="${esc(a.name)}|${esc(a.about)}" tabindex="0"`:"";
+(()=>{const T=document.createElement("div");T.id="tip";T.hidden=true;document.body.appendChild(T);let cur=null,at=0;
+  const hide=()=>{T.hidden=true;cur=null};
+  const show=el=>{const d=el.dataset.tip,k=d.indexOf("|"),hb=document.createElement("b");hb.textContent=d.slice(0,k);T.replaceChildren(hb,d.slice(k+1));at=performance.now();T.hidden=false;cur=el;
+    const r=el.getBoundingClientRect(),w=T.offsetWidth,ht=T.offsetHeight;let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(x,innerWidth-w-8));
+    let y=r.top-ht-8;if(y<8)y=r.bottom+8;T.style.left=x+scrollX+"px";T.style.top=y+scrollY+"px"};
+  document.addEventListener("pointerover",e=>{if(e.pointerType!="mouse")return;const el=e.target.closest("[data-tip]");if(el&&el!=cur)show(el);else if(!el&&cur)hide()});
+  document.addEventListener("click",e=>{const el=e.target.closest("[data-tip]");if(el&&(el!=cur||performance.now()-at<500))show(el);else if(!(el&&e.pointerType=="mouse"))hide()});
+  document.addEventListener("focusin",e=>{const el=e.target.closest("[data-tip]");if(el)show(el)});
+  document.addEventListener("focusout",hide);addEventListener("scroll",()=>{if(cur&&!cur.matches(":hover"))hide()},{passive:true});addEventListener("resize",hide);
+})();
 function home(){
   document.title=C.title;document.querySelectorAll(".title").forEach(e=>e.textContent=C.title);
   $("what").textContent=`What is ${C.title}?`;
@@ -199,7 +215,7 @@ function home(){
   if(C.lengths.length<2){$("more").hidden=true;return}
   $("seg").innerHTML=C.lengths.map((l,t)=>`<button data-t="${t}">${esc(l)}<small>${cnt(t)}<span class="qw"> questions</span></small></button>`).join("");
   let sel=r;
-  const pick=t=>{sel=t;$("tiles").innerHTML=all.map(a=>{const e=a.ends[1];return `<div class="tile${T[t].has(a)?"":" off"}" style="background:${e.col}" title="${esc(a.name)}">${e.icon?`<i class="mdi mdi-${esc(e.icon)}"></i>`:"<i></i>"}<b>${esc(a.name)}</b></div>`}).join("");
+  const pick=t=>{sel=t;$("tiles").innerHTML=all.map(a=>{const e=a.ends[1];return `<div class="tile${T[t].has(a)?"":" off"}" style="background:${e.col}"${tip(a)}>${e.icon?`<i class="mdi mdi-${esc(e.icon)}"></i>`:"<i></i>"}<b>${esc(a.name)}</b></div>`}).join("");
     $("seg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.t==t));
     $("go2").textContent=`Start ${C.lengths[t]} test (${cnt(t)} questions, ${T[t].size} axes)`};
   $("seg").onclick=e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.t)};
@@ -231,9 +247,9 @@ function result(){
   g.push(t(O,20,C.up.ends[1].name),t(O,452,C.up.ends[0].name),t(20,O,C.across.ends[0].name,1),t(450,O,C.across.ends[1].name,1));
   g.push(`<circle cx="${O+cx/100*h}" cy="${O-cy/100*h}" r="8" fill="#e00" stroke="#000" stroke-width="1.5"/>`);
   $("map").innerHTML=g.join("");
-  const thr=innerWidth<600?30:14,box=e=>`<div class="ico" style="background:${e.col}">${icon(e)}<span${e.name.length>10?' class="lg"':""}>${esc(e.name)}</span></div>`;
+  const thr=innerWidth<600?30:14,box=(e,a)=>`<div class="ico" style="background:${e.col}"${tip(a)}>${icon(e)}<span${e.name.length>10?' class="lg"':""}>${esc(e.name)}</span></div>`;
   $("bars").innerHTML=C.axes.filter(a=>v.has(a)).map(a=>{const x=v.get(a),r=(x+100)/2,l=100-r,[e0,e1]=a.ends;
-    return `<p class="axn"><b>${esc(a.name)} Axis: </b><span>${esc(lean(x,x<0?e0:e1))}</span></p><div class="axis">${box(e0)}<div class="bar"><div style="width:${l}%;background:${e0.col};color:${ink(e0.col)}">${l>=thr?l.toFixed(1)+"%":""}</div><div style="width:${r}%;background:${e1.col};color:${ink(e1.col)}">${r>=thr?r.toFixed(1)+"%":""}</div></div>${box(e1)}</div>`}).join("");
+    return `<p class="axn"><b>${esc(a.name)} Axis: </b><span>${esc(lean(x,x<0?e0:e1))}</span></p><div class="axis">${box(e0,a)}<div class="bar"><div style="width:${l}%;background:${e0.col};color:${ink(e0.col)}">${l>=thr?l.toFixed(1)+"%":""}</div><div style="width:${r}%;background:${e1.col};color:${ink(e1.col)}">${r>=thr?r.toFixed(1)+"%":""}</div></div>${box(e1,a)}</div>`}).join("");
   document.body.className="res";window.scrollTo(0,0);
 }
 
