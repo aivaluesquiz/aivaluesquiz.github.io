@@ -1,0 +1,324 @@
+# ==========================================================
+#  AI COMPASS — QUIZ SETTINGS
+# ==========================================================
+#  Edit this file to change the quiz. Save it, reload the site.
+#  Lines starting with # are notes for you; the site ignores them.
+#  If something is wrong, the site shows a message saying which
+#  line to fix instead of the quiz.
+#
+#  QUICK GUIDE
+#  - Add a question:    copy any question line and change it.
+#  - Remove a question: delete its line (or put # in front).
+#  - Move a question to another length: change its first word
+#    (Short, Normal, Long or Extra long).
+#  - Change what a question measures: change its middle part to
+#    the end of the axis that AGREEING pushes you towards.
+#  - Rename an axis or an end: change it on its [axis] lines,
+#    then use Find & Replace to change the old name everywhere
+#    else in this file. The site tells you if you miss one.
+#  - Icons: any name from https://pictogrammers.com/library/mdi/
+#  - Colours: any colour code, e.g. #ff9800.
+#
+#  Each length includes every question from the shorter ones.
+# ==========================================================
+
+
+[settings]
+
+title: AIvalues
+
+# The text on the home page. Each intro line is one paragraph.
+intro: AIvalues is a quiz that places you on two main axes: how capable you think AI will become, and whether you think it will do more good or harm. Longer versions also score you on topics like jobs, art, ownership and safety.
+intro: You will be shown a series of statements. For each one, choose how much you agree or disagree. If you don't know, choose neutral.
+lengths: Short, Normal, Long, Extra long
+recommended length: Normal
+
+# The two axes that make up the compass grid. Use axis names.
+across: Capability
+up: Benefit
+
+# Names for the four corners of the grid, and for the middle.
+top left: Pragmatist
+top right: Accelerationist
+bottom left: Skeptic
+bottom right: Doomer
+middle: Centrist
+
+# What a result says depending on how far (0 to 100) someone is
+# from the centre of an axis. {end} is replaced with the end name.
+# Each line means "up to this number".
+label 10: Balanced
+label 30: Leaning {end}
+label 60: {End}
+label 100: Strongly {end}
+
+# Question order: "mixed" takes turns between axes,
+# "as written" keeps the order of this file.
+order: mixed
+
+
+# ==========================================================
+#  AXES AND QUESTIONS
+# ==========================================================
+#  Each axis starts with [axis] and its name.
+#  left:  and  right:  give each end as   name | icon | colour
+#
+#  Each question line is:
+#     length | end that agreeing pushes towards | statement
+#  Instead of the end's name you can write  left  or  right
+#  (meaning that end of the axis the question sits under).
+#
+#  A question can count towards more than one axis:
+#     Normal | Transformative, Harmful | statement
+#  and can count double (or half) with x2 (or x0.5):
+#     Normal | Transformative x2 | statement
+# ==========================================================
+
+
+[axis] Capability
+left:  Limited | hammer-wrench | #ff9800
+right: Transformative | rocket-launch | #3f51b5
+
+Short      | Transformative | AI will be able to do almost any job a human can do on a computer within 10 years.
+Short      | Limited        | Chatbots are just "stochastic parrots": they stitch words together without understanding any of them.
+Short      | Transformative | AI will eventually be smarter than the smartest humans in every field.
+Short      | Limited        | Most claims about what AI will soon do are hype to sell products and raise money.
+Short      | Transformative | AI will make major scientific discoveries on its own.
+Short      | Limited        | Current AI methods are close to their limits.
+Short      | Transformative | AI is already genuinely useful for serious mathematics.
+Short      | Transformative | AI agents will run whole companies within our lifetime.
+Short      | Limited        | AI will stay a useful tool, not something that changes civilisation.
+Short      | Limited        | Large language models are just next-word predictors.
+Normal     | Limited        | AI whistleblowers are just grifters advertising for the companies.
+Normal     | Transformative | Within 20 years, most scientific research will be done by AI.
+Long       | Limited        | AI can never generate anything genuinely novel.
+Long       | Transformative | AI can reason through problems it has never seen before.
+Long       | Limited        | AI will never handle the real world as well as it handles text and code.
+
+[axis] Benefit
+left:  Harmful | skull | #f44336
+right: Beneficial | hand-heart | #4caf50
+
+Short      | Beneficial | AI will make most people's lives better.
+Short      | Harmful    | AI poses a real risk of wiping out humanity.
+Short      | Beneficial | The benefits of AI in medicine alone outweigh its risks.
+Short      | Harmful    | AI will widen the gap between rich and poor.
+Short      | Harmful    | AI will flood the world with fakes and misinformation faster than we can cope.
+Short      | Beneficial | Jobs lost to AI will be replaced by new and better ones.
+Short      | Harmful    | Relying on AI will make people worse at thinking for themselves.
+Short      | Beneficial | AI will help cure diseases that have been untreatable for centuries.
+Short      | Harmful    | The world would be better off if advanced AI had never been invented.
+Short      | Beneficial | Ordinary people will gain more from AI than big companies will.
+Normal     | Beneficial | AI will make a good education available to everyone in the world.
+Normal     | Harmful    | AI will mostly be used to manipulate and watch people.
+Long       | Beneficial | AI companions can be genuinely good for lonely people.
+Long       | Harmful    | AI will make most people's work less meaningful.
+
+[axis] Pace
+left:  Slow down | tortoise | #03a9f4
+right: Accelerate | rabbit | #e91e63
+
+Normal     | Accelerate | AI companies should release new models as fast as they can.
+Normal     | Slow down  | A global pause on the most powerful AI would be a good idea.
+Normal     | Accelerate | Slowing down AI would cost more lives than it saves.
+Normal     | Slow down  | New AI models should pass independent safety tests before release.
+Normal     | Accelerate | Moving too slowly on AI is a bigger risk than moving too fast.
+Normal     | Slow down  | Labs should stop building more powerful AI until they understand the systems they already have.
+Extra long | Accelerate | Every year without advanced AI is a year of suffering that could have been prevented.
+Extra long | Slow down  | Society needs decades, not years, to adjust to AI.
+
+[axis] Copyright
+left:  Theft | copyright | #ffeb3b
+right: Fair use | share-variant | #2196f3
+
+Normal     | Fair use | Training AI on books and art found online is fair use, just like a person learning from them.
+Normal     | Theft    | Artists should be paid when their work is used to train AI.
+Normal     | Theft    | AI companies should need permission before training on anyone's work.
+Normal     | Fair use | AI-generated images should be protected by copyright.
+Normal     | Fair use | Copyright law shouldn't be allowed to hold back AI.
+Normal     | Theft    | AI image generators are built on stolen art.
+
+[axis] Work
+left:  Protect jobs | account-hard-hat | #8bc34a
+right: Automate | robot-industrial | #673ab7
+
+Normal     | Automate     | If AI can do a job better, it should do it.
+Normal     | Protect jobs | Companies should pay extra tax when they replace workers with AI.
+Normal     | Protect jobs | Governments should slow automation in industries where many people would lose their jobs.
+Normal     | Automate     | Self-driving lorries should replace human drivers as soon as they are safer.
+Normal     | Protect jobs | Customers should always have the right to speak to a human instead of an AI.
+Normal     | Automate     | Protecting jobs from AI just keeps people doing work a machine could do better.
+Extra long | Protect jobs | Companies that replace staff with AI should have to retrain them.
+Extra long | Automate     | Much of office work is busywork that AI should take over.
+Extra long | Protect jobs | Creative jobs like illustration, voice acting and writing should be protected from AI.
+Extra long | Automate     | A basic income paid for by AI would be better than having to work.
+Extra long | Protect jobs | Work gives people a sense of meaning that no basic income could replace.
+Extra long | Automate     | Workers should welcome AI at work, even if it means fewer colleagues.
+Extra long | Protect jobs | Unions should be able to block AI from replacing their members.
+Extra long | Automate     | Companies should be free to replace staff with AI whenever they like.
+Extra long | Protect jobs | Entry-level jobs should be protected so young people can still start careers.
+Extra long | Automate     | People will be happier when AI frees them from jobs they never wanted.
+Extra long | Protect jobs | Doctors, nurses and teachers should never be replaced by AI, however good it gets.
+Extra long | Protect jobs | Laws should protect jobs from automation.
+Extra long | Automate     | Automation has always created more jobs than it destroyed, and AI will too.
+Extra long | Protect jobs | AI will leave millions of people permanently out of work.
+Extra long | Automate     | A world where machines do most of the work would be a good thing.
+
+[axis] Regulation
+left:  Hands off | hand-back-right-off | #cddc39
+right: Regulate | gavel | #455a64
+
+Normal     | Regulate  | Governments should license companies that build advanced AI.
+Normal     | Hands off | AI companies can be trusted to regulate themselves.
+Normal     | Hands off | AI regulation will mostly protect big companies from competition.
+Normal     | Regulate  | There should be a government agency for AI, like there is for medicines.
+Normal     | Hands off | Strict AI rules will just push development to countries with none.
+
+[axis] Environment
+left:  Too costly | leaf | #4caf50
+right: Worth it | lightning-bolt | #9e9e9e
+
+Normal     | Too costly | AI's energy and water use is a serious environmental problem.
+Normal     | Worth it   | AI will do more to fix climate change than it adds to it.
+Normal     | Too costly | New data centres should be limited until they run on clean power.
+Normal     | Worth it   | Worries about AI's carbon footprint are overblown.
+Normal     | Too costly | People should use AI less because of its environmental impact.
+Normal     | Worth it   | The energy AI uses is worth what it gives us.
+
+[axis] Creativity
+left:  Human only | brush | #9c27b0
+right: AI can create | robot | #ffc107
+
+Normal     | Human only    | AI art isn't real art.
+Normal     | Human only    | A proof of the Riemann hypothesis is worthless unless a human did it.
+Normal     | Human only    | A machine can never create anything truly new; it can only do what it was built to do.
+Normal     | AI can create | An AI-written novel can be as moving as one written by a person.
+Normal     | AI can create | Making images or music with AI is a real creative skill.
+Normal     | AI can create | A song is just as good whether a person or an AI wrote it.
+Extra long | Human only    | Something made without human effort has no soul.
+Extra long | AI can create | AI can write a joke that is genuinely funny.
+Extra long | Human only    | AI-generated music shouldn't be allowed to win awards.
+
+[axis] Openness
+left:  Closed | lock | #3f51b5
+right: Open | lock-open-variant | #ff9800
+
+Long       | Open   | The most powerful AI models should be open source.
+Long       | Closed | Some AI is too dangerous to let anyone download.
+Long       | Open   | A few companies controlling AI is a bigger danger than open models being misused.
+Long       | Closed | AI labs are right to keep their models secret.
+Long       | Open   | Anyone should be able to run powerful AI on their own computer.
+Long       | Closed | Releasing open models hands dangerous tools to criminals and hostile states.
+
+[axis] Alignment
+left:  Impossible | shield-off | #795548
+right: Solvable | shield-check | #00bcd4
+
+Long       | Solvable   | It is possible to make AI reliably do what humans want.
+Long       | Impossible | We will never be able to control an AI that is smarter than us.
+Long       | Solvable   | AI labs are making real progress on safety.
+Long       | Impossible | An AI could secretly pursue its own goals without anyone noticing.
+Long       | Solvable   | With enough testing, we can know whether an AI is safe.
+Long       | Impossible | An AI trained to be helpful could still end up with goals nobody intended.
+Extra long | Impossible | Any AI smart enough to be useful is smart enough to deceive us.
+Extra long | Solvable   | AI can be taught human values, much like a child can.
+
+[axis] Mind
+left:  Just a machine | cog | #607d8b
+right: Really thinks | brain | #ff5722
+
+Long       | Really thinks  | If you can't tell an AI from a human in a long conversation, it should count as thinking.
+Long       | Just a machine | Until a machine actually feels something, it isn't really thinking.
+Long       | Just a machine | No machine will ever really enjoy strawberries and cream, fall in love or get a joke.
+Long       | Really thinks  | A future AI could deserve rights of its own.
+Long       | Really thinks  | The brain is a machine too, so a computer could in principle do everything it does.
+Long       | Just a machine | Thinking needs a soul, and only humans have one.
+Extra long | Just a machine | Machines that truly think would be so frightening that I'd rather believe they can't exist.
+Extra long | Just a machine | Some things humans can know will always be out of reach for any machine.
+Extra long | Just a machine | A digital computer can never think like a brain, because the brain isn't digital.
+Extra long | Just a machine | Human behaviour can't be captured by any set of rules, so no machine can fully copy it.
+Extra long | Just a machine | Humans have something beyond the physical, like intuition or a sixth sense, that no machine could copy.
+Extra long | Really thinks  | Chatbots may already have something like feelings.
+Extra long | Really thinks  | Whether a mind is made of neurons or silicon makes no difference.
+
+[axis] Ownership
+left:  Private | briefcase | #00897b
+right: Public | bank | #f44336
+
+Long       | Public  | Governments should own large stakes in the leading AI companies.
+Long       | Private | AI should be built by private companies competing with each other.
+Long       | Public  | The most powerful AI companies should be nationalised.
+Long       | Public  | Profits from AI should be shared with every citizen, like a national dividend.
+Long       | Private | Governments would run AI companies badly.
+Long       | Private | Taking over AI companies would be theft from their investors.
+Extra long | Public  | The most advanced AI should be built by public or international bodies, not private companies.
+Extra long | Public  | AI is too important to be owned by shareholders.
+Extra long | Public  | Every country should have its own state-owned AI.
+Extra long | Private | Private ownership is what drives AI companies to innovate.
+Extra long | Public  | If AI takes most jobs, the public should own the AI.
+
+[axis] Geopolitics
+left:  Cooperate | handshake | #03a9f4
+right: Race | flag-checkered | #b71c1c
+
+Long       | Race      | The West must win the AI race against China, whatever it takes.
+Long       | Cooperate | AI needs an international treaty, like nuclear weapons.
+Long       | Race      | Bans on exporting AI chips to rival countries are justified.
+Long       | Cooperate | Countries should share AI breakthroughs rather than keep them secret.
+Long       | Race      | The military and intelligence services should get the best AI first.
+Long       | Cooperate | An AI arms race is more dangerous than losing the race.
+
+[axis] Truth
+left:  Distrust | alert-octagon | #ff9800
+right: Trust | check-decagram | #3f51b5
+
+Long       | Trust    | I trust a chatbot's answers about as much as a search engine's.
+Long       | Distrust | Deepfakes will soon make it impossible to believe any video.
+Long       | Trust    | AI fact-checkers would make social media more truthful.
+Long       | Distrust | AI chatbots make up facts too often to be trusted.
+Long       | Trust    | I'd trust an AI over a journalist to summarise the news.
+Long       | Distrust | AI will make conspiracy theories spread faster.
+
+[axis] Personal use
+left:  Avoid it | cellphone-off | #e91e63
+right: Daily user | cellphone | #009688
+
+Extra long | Daily user | I use AI tools most days.
+Extra long | Avoid it   | I avoid using AI whenever I can.
+Extra long | Daily user | I'd let an AI agent handle my email and calendar.
+Extra long | Avoid it   | I don't trust AI with my personal information.
+Extra long | Daily user | AI has made me better at my job or studies.
+Extra long | Avoid it   | I'd be embarrassed if people knew I used AI to write something.
+
+[axis] Education
+left:  Keep it out | book-open-variant | #ff5722
+right: Embrace it | laptop | #2196f3
+
+Extra long | Embrace it  | Students should be allowed to use AI for homework.
+Extra long | Keep it out | Children under 13 shouldn't use chatbots.
+Extra long | Embrace it  | AI tutors will be better than most human teachers.
+Extra long | Keep it out | Using AI to write an essay is cheating.
+Extra long | Embrace it  | Schools should teach students how to use AI well.
+Extra long | Keep it out | Kids who grow up with AI will never learn to think for themselves.
+
+[axis] Relationships
+left:  Unhealthy | account-group | #9e9e9e
+right: Fine | robot-love | #e91e63
+
+Extra long | Fine      | Having an AI boyfriend or girlfriend is fine.
+Extra long | Unhealthy | AI should never replace a human therapist.
+Extra long | Unhealthy | AI companions will make people lonelier.
+Extra long | Fine      | Falling in love with an AI can be real love.
+Extra long | Unhealthy | AI companion apps should be banned for under-18s.
+Extra long | Fine      | An AI friend is better than no friend at all.
+
+[axis] Military
+left:  Ban | peace | #00bcd4
+right: Allow | tank | #5d4037
+
+Extra long | Ban   | Weapons that choose their own targets should be banned worldwide.
+Extra long | Allow | Armies that refuse to use AI will lose wars.
+Extra long | Allow | AI should help decide on military strikes.
+Extra long | Ban   | AI companies should refuse to work with the military.
+Extra long | Allow | AI drones will make wars less deadly for civilians.
+Extra long | Ban   | A human must always make the final decision to kill.

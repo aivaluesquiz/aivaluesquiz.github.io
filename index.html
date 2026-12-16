@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIvalues</title>
+<meta name="description" content="AIvalues: where do you stand on AI? Answer statements and see where you land on the AI compass: Accelerationist, Pragmatist, Skeptic or Doomer.">
+<link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700|Roboto:400,700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" rel="stylesheet">
+<style>
+html{background:#bbb;color-scheme:light}
+body{max-width:1000px;margin:0 auto;padding:24px 2em;min-height:100vh;box-sizing:border-box;background:#ddd;border:solid #eee;border-width:0 20px;font-family:Montserrat,sans-serif;color:#222}
+h1{font-size:clamp(44px,8vw,88px);line-height:1;text-align:center;margin:0 0 8px;font-weight:700}
+h2{font-size:clamp(24px,3.4vw,40px);text-align:center;margin:12px 0;font-weight:700;color:#333}
+hr{border:0;border-top:1px solid #bbb;margin:8px 0 16px}
+p{font:clamp(17px,2vw,22px)/1.2 Roboto,sans-serif;color:#444;margin:6px 4px}
+button{font-family:Montserrat,sans-serif;cursor:pointer}
+.btn{display:block;width:60%;min-width:min(100%,520px);margin:8px auto;padding:10px;border:0;border-radius:10px;background:#2196f3;color:#fff;font-size:clamp(18px,2.4vw,28px);text-align:center}
+@media(hover:hover){.btn:hover{background:#1687e0}}
+.btn:focus-visible{outline:3px solid #222;outline-offset:2px}
+.sa{background:#1b5e20}.a{background:#4caf50}.n{background:#949494}.d{background:#f44336}.sd{background:#b71c1c}
+@media(hover:hover){.sa:hover{background:#154a19}.a:hover{background:#29942e}.n:hover{background:#656565}.d:hover{background:#d6271a}.sd:hover{background:#a00e0e}}
+.go{font-size:clamp(24px,3.4vw,40px);padding:16px;margin-top:16px}
+.sub{text-align:center;font-size:clamp(15px,1.8vw,19px);color:#555;margin:4px 0 26px}
+.small{display:block;margin:14px auto;padding:8px 22px;border:0;border-radius:10px;background:#333;color:#fff;font-size:clamp(15px,1.8vw,20px)}
+.small:disabled{background:#ddd;color:#888;border:2px solid #888;cursor:not-allowed}
+#q{width:70%;min-width:min(100%,560px);min-height:4.2em;margin:16px auto;padding:18px;box-sizing:border-box;background:#eee;border-radius:20px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(22px,3.4vw,40px);color:#333;line-height:1.2}
+#quiz,#res,#err{display:none}
+body.quiz #quiz,body.res #res,body.err #err{display:block}body.quiz #home,body.res #home,body.err #home{display:none}
+.h2{text-align:left;color:#333;font:700 clamp(24px,3.6vw,40px)/1.1 Montserrat,sans-serif;margin:14px 0 8px}
+#home #intro p,#more p{color:#444;font:clamp(17px,2.1vw,22px)/1.3 Roboto,sans-serif;margin:4pt 4pt 10pt}
+.cmp{position:relative;max-width:max(300px,min(440px,64vh));margin:8px auto 0;padding:22px 26px;box-sizing:border-box}
+.cmp .g{display:grid;grid-template-columns:1fr 1fr;aspect-ratio:1;border:2px solid #222;background-image:linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px);background-size:10% 10%}
+.cmp .g div{display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font:700 clamp(13px,2.6vw,20px) Montserrat,sans-serif;color:#222;overflow-wrap:anywhere}
+.cmp .lab{position:absolute;font:700 13px Montserrat,sans-serif;color:#777;white-space:nowrap}
+.cmp .t{top:2px;left:50%;transform:translateX(-50%)}.cmp .b{bottom:2px;left:50%;transform:translateX(-50%)}
+.cmp .l{left:13px;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}.cmp .r{right:13px;top:50%;transform:translate(50%,-50%) rotate(90deg)}
+.seg{display:flex;background:#ccc;border-radius:10px;padding:4px;gap:4px;max-width:900px;margin:12px auto 10px}
+.seg button{flex:1;min-width:0;border:0;border-radius:8px;background:transparent;font:clamp(13px,1.8vw,18px) Montserrat,sans-serif;color:#333;padding:8px 2px;min-height:44px}
+.seg button small{display:block;font-size:.75em;color:#666}
+.seg button.on{background:#333;color:#fff}.seg button.on small{color:#ccc}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;background:#eee;border-radius:10px;padding:8px;max-width:900px;margin:0 auto}
+.tile{aspect-ratio:1;min-width:0;border:5px solid #222;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;color:#111;transition:opacity .25s,filter .25s}
+.tile i{flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,6vw,64px);line-height:1}
+.tile b{background:#222;color:#fff;font:700 clamp(8px,1.25vw,13px) Montserrat,sans-serif;text-transform:uppercase;text-align:center;padding:4px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.off{opacity:.22;filter:grayscale(1)}
+.go2{margin-top:14px}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{border-width:3px;border-radius:8px}.seg button{font-size:12px}}
+.axn{font-size:clamp(20px,2.6vw,28px);margin:28px 4px 6px}
+.axn b{font-weight:700}.axn span{font-weight:400}
+.axis{display:flex;align-items:stretch}
+.ico{flex:none;width:clamp(64px,9vw,100px);height:clamp(64px,9vw,100px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border:4px solid #222;border-radius:8px;overflow:hidden;box-sizing:border-box}
+.ico i{flex:1;display:flex;align-items:center;font-size:clamp(30px,5vw,58px);color:#222;line-height:1}
+.ico span{display:block;width:100%;background:#222;color:#fff;font:700 clamp(7px,1vw,11px)/1.25 Montserrat,sans-serif;text-transform:uppercase;text-align:center;padding:2px 1px;overflow-wrap:anywhere}
+.ico span.lg{font-size:clamp(6px,.8vw,9px);letter-spacing:-.03em;white-space:nowrap;overflow-wrap:normal}
+.bar{flex:1;display:flex;align-self:center;height:clamp(40px,6vw,60px);border:solid #222;border-width:4px 0;background:#eee}
+.bar div{display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-size:clamp(18px,3vw,38px);padding:0 8px;box-sizing:border-box}
+.bar div:first-child{border-right:2px solid #222}
+.bar div:last-child{justify-content:flex-end}
+#map{display:block;width:100%;max-width:520px;margin:12px auto;background:#fff}
+#err ul{font:16px/1.4 Roboto,sans-serif;background:#fff3f3;border:2px solid #b71c1c;border-radius:10px;padding:12px 12px 12px 32px}
+#err li{margin:6px 0}
+#err code{background:#eee;padding:1px 4px;border-radius:4px;word-break:break-word}
+@media(max-width:600px){body{padding:16px 10px;border-width:0 8px}.bar div{font-size:16px;padding:0 4px}}
+@media(max-height:700px){#quiz h1{font-size:clamp(28px,6vw,44px)}#quiz h2{margin:4px 0;font-size:20px}#q{min-height:3.6em;margin:8px auto;padding:10px 14px;font-size:clamp(18px,3vw,26px)}#quiz .btn{padding:7px;margin:6px auto;font-size:17px}.small{margin:8px auto}}
+@media(max-height:500px){body{padding-top:8px;padding-bottom:8px}#quiz h1,#quiz hr{display:none}#quiz h2{font-size:16px;margin:0 0 4px}#q{min-height:0;font-size:18px;padding:8px 12px;margin:4px auto}#quiz .btn{padding:7px;margin:4px auto;font-size:16px}.small{margin:6px auto;padding:5px 18px}}
+</style>
+</head>
+<body>
+<div id="home">
+  <h1 class="title">AIvalues</h1>
+  <hr>
+  <div class="cmp" id="hero" hidden></div>
+  <button class="btn go" id="start" hidden>Find out where you stand</button>
+  <p class="sub" id="startsub"></p>
+  <hr>
+  <h2 class="h2" id="what">What is AIvalues?</h2>
+  <div id="intro"><p>Loading…</p></div>
+  <div id="more" hidden>
+    <h2 class="h2">More</h2>
+    <p>Every length places you on the compass. Longer tests also score you on more axes. Pick a length to see which ones.</p>
+    <div class="seg" id="seg"></div>
+    <div class="tiles" id="tiles"></div>
+    <button class="small go2" id="go2"></button>
+  </div>
+</div>
+<div id="quiz">
+  <h1 class="title">AIvalues</h1>
+  <hr>
+  <h2 id="num"></h2>
+  <div id="q"></div>
+  <button class="btn sa" data-k="4">Strongly Agree</button>
+  <button class="btn a" data-k="3">Agree</button>
+  <button class="btn n" data-k="2">Neutral/Unsure</button>
+  <button class="btn d" data-k="1">Disagree</button>
+  <button class="btn sd" data-k="0">Strongly Disagree</button>
+  <button class="small" id="back">Back</button>
+</div>
+<div id="res">
+  <h1>Results</h1>
+  <hr>
+  <p class="axn"><b>Compass: </b><span id="lab"></span></p>
+  <svg viewBox="0 0 460 460" id="map"></svg>
+  <div id="bars"></div>
+  <hr>
+  <button class="btn" id="again">Take the quiz again</button>
+</div>
+<div id="err">
+  <h2>The quiz settings need fixing</h2>
+  <p>The site couldn't use <b>config.txt</b>. Fix these lines, save, and reload:</p>
+  <ul id="errs"></ul>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=t=>t.trim().toLowerCase().replace(/\s+/g," ");
+
+/* ---------- read config.txt ---------- */
+function parse(text){
+  const C={title:"AIvalues",lengths:[],rec:null,across:null,up:null,corners:{},middle:"Centrist",labels:[],order:"mixed",intro:[],axes:[],qs:[]},errs=[];
+  const bad=(n,line,msg)=>errs.push({n,line,msg});
+  let sec=null,ax=null;const raw=[];
+  text.split(/\r?\n/).forEach((line,i)=>{
+    const n=i+1,t=line.trim();if(!t||t.startsWith("#"))return;
+    const h=t.match(/^\[\s*(settings|axis)\s*\]\s*(.*)$/i);
+    if(h){sec=h[1].toLowerCase();if(sec=="axis"){if(!h[2]){bad(n,t,"Give the axis a name after [axis], e.g. [axis] Capability");ax=null;return}
+      ax={name:h[2].trim(),ends:[],n};C.axes.push(ax)}return}
+    if(!sec){bad(n,t,"This line is above the first [settings] or [axis] heading");return}
+    if(sec=="settings"){
+      const m=t.match(/^([^:|]+):\s*(.*)$/);if(!m){bad(n,t,'Settings lines look like "name: value"');return}
+      const k=norm(m[1]),v=m[2].trim(),lab=k.match(/^label\s+(\d+(?:\.\d+)?)$/);
+      if(k=="title")C.title=v;
+      else if(k=="lengths")C.lengths=v.split(",").map(x=>x.trim()).filter(Boolean);
+      else if(k=="recommended length")C.rec=[v,n,t];
+      else if(k=="across")C.across=[v,n,t];
+      else if(k=="up")C.up=[v,n,t];
+      else if(["top left","top right","bottom left","bottom right"].includes(k))C.corners[k]=v;
+      else if(k=="middle")C.middle=v;
+      else if(k=="order"){if(!["mixed","as written"].includes(norm(v)))bad(n,t,'Order must be "mixed" or "as written"');C.order=norm(v)}
+      else if(k=="intro")C.intro.push(v);
+      else if(lab)C.labels.push([+lab[1],v]);
+      else bad(n,t,`Unknown setting "${m[1].trim()}"`);
+      return}
+    const side=t.match(/^(left|right)\s*:\s*(.*)$/i);
+    if(side){if(!ax)return;const [name,icon,col]=side[2].split("|").map(x=>x.trim());
+      if(!name){bad(n,t,"Give this end a name");return}
+      if(col&&!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(col))bad(n,t,`"${col}" isn't a colour code. Use something like #ff9800`);
+      ax.ends[side[1].toLowerCase()=="left"?0:1]={name,icon:icon||"",col:col||(side[1].toLowerCase()=="left"?"#888888":"#444444")};return}
+    if(!ax)return;
+    raw.push({n,t,ax});
+  });
+  if(!C.lengths.length)bad(0,"","Add a line like  lengths: Short, Normal, Long  under [settings]");
+  const ends={};
+  C.axes.forEach(a=>{[0,1].forEach(k=>{const e=a.ends[k];if(!e){bad(a.n,"[axis] "+a.name,`This axis needs a "${k?"right":"left"}:" line`);return}
+    const key=norm(e.name);if(ends[key])bad(a.n,"[axis] "+a.name,`The end name "${e.name}" is also used on the ${ends[key].ax.name} axis. Every end needs its own name`);ends[key]={ax:a,dir:k?1:-1}})});
+  const names=Object.keys(ends),lens=C.lengths.map(norm);
+  const dist=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]};
+  const close=(w,list,orig)=>{const best=list.map(x=>[dist(w,x),x]).sort((a,b)=>a[0]-b[0])[0];return best&&best[0]<=Math.max(2,w.length/3)?` Did you mean "${orig(best[1])}"?`:""};
+  const endName=k=>ends[k].ax.ends[ends[k].dir>0?1:0].name,lenName=k=>C.lengths[lens.indexOf(k)];
+  raw.forEach(({n,t,ax:ax0})=>{
+    const p=t.split("|");if(p.length<3){bad(n,t,"A question needs three parts:  length | end | statement");return}
+    const L=lens.indexOf(norm(p[0]));if(L<0){bad(n,t,`"${p[0].trim()}" isn't one of your lengths (${C.lengths.join(", ")}).${close(norm(p[0]),lens,lenName)}`);return}
+    const eff=[];let ok=true;
+    p[1].split(",").forEach(part=>{const m=part.trim().match(/^(.*?)(?:\s+x\s*(\d+(?:\.\d+)?))?$/i),w=m[2]?+m[2]:1;let k=norm(m[1]);
+      if((k=="left"||k=="right")&&ax0&&ax0.ends[k=="left"?0:1])k=norm(ax0.ends[k=="left"?0:1].name);
+      if(!ends[k]){ok=false;bad(n,t,`"${m[1].trim()}" isn't the end of any axis.${close(k,names,endName)||" If you renamed an end, use Find & Replace to change the old name everywhere."}`);return}
+      eff.push({ax:ends[k].ax,dir:ends[k].dir,w})});
+    const text=p.slice(2).join("|").trim();if(!text){bad(n,t,"The statement is empty");return}
+    if(ok&&eff.length)C.qs.push({len:L,eff,text,n});
+  });
+  const seen={};C.qs.forEach(q=>{const k=norm(q.text);if(seen[k])bad(q.n,q.text,`Same statement as line ${seen[k]}`);seen[k]=q.n});
+  const axisBy=v=>{if(!v)return null;const a=C.axes.find(a=>norm(a.name)==norm(v[0]));if(!a)bad(v[1],v[2],`There's no axis called "${v[0]}"`);return a};
+  C.across=axisBy(C.across)||C.axes[0];C.up=axisBy(C.up)||C.axes[1];
+  if(C.across&&C.across==C.up)bad(0,"","across and up must be two different axes");
+  if(C.rec){const r=lens.indexOf(norm(C.rec[0]));if(r<0)bad(C.rec[1],C.rec[2],`"${C.rec[0]}" isn't one of your lengths`);C.rec=r<0?0:r}else C.rec=Math.min(1,C.lengths.length-1);
+  if(!C.labels.length)C.labels=[[10,"Balanced"],[30,"Leaning {end}"],[60,"{End}"],[100,"Strongly {end}"]];
+  C.labels.sort((a,b)=>a[0]-b[0]);
+  C.lengths.forEach((l,i)=>{if(!C.qs.some(q=>q.len<=i))bad(0,"",`The ${l} length has no questions`)});
+  return {C,errs};
+}
+
+/* ---------- quiz ---------- */
+let C,L=[],i=0,ans=[],lock=0;
+const ofLen=t=>{const qs=C.qs.filter(q=>q.len<=t);if(C.order!="mixed")return qs;
+  const g=C.axes.map(a=>qs.filter(q=>q.eff[0].ax==a)),out=[];for(let k=0;out.length<qs.length;k++)g.forEach(x=>{if(x[k])out.push(x[k])});return out};
+const axesOf=t=>C.axes.filter(a=>C.qs.some(q=>q.len<=t&&q.eff.some(e=>e.ax==a)));
+const icon=e=>e.icon?`<i class="mdi mdi-${esc(e.icon)}"></i>`:"";
+function home(){
+  document.title=C.title;document.querySelectorAll(".title").forEach(e=>e.textContent=C.title);
+  $("what").textContent=`What is ${C.title}?`;
+  $("intro").innerHTML=(C.intro.length?C.intro:["Answer a series of statements about artificial intelligence. You'll be placed on a compass and scored on each axis."]).map(t=>`<p>${esc(t)}</p>`).join("");
+  const r=C.rec,cnt=t=>ofLen(t).length,mins=t=>Math.max(2,Math.round(cnt(t)/6)),X=C.across.ends,Y=C.up.ends,K=C.corners;
+  $("hero").innerHTML=`<span class="lab t">${esc(Y[1].name)}</span><span class="lab b">${esc(Y[0].name)}</span><span class="lab l">${esc(X[0].name)}</span><span class="lab r">${esc(X[1].name)}</span><div class="g"><div style="background:#FF7575">${esc(K["top left"]||"")}</div><div style="background:#42AAFF">${esc(K["top right"]||"")}</div><div style="background:#9AED97">${esc(K["bottom left"]||"")}</div><div style="background:#C09AEA">${esc(K["bottom right"]||"")}</div></div>`;
+  $("hero").hidden=false;
+  $("start").hidden=false;$("start").onclick=()=>start(r);
+  $("startsub").textContent=`${cnt(r)} statements · about ${mins(r)} minutes`;
+  const T=C.lengths.map((_,t)=>new Set(axesOf(t))),all=C.axes.filter(a=>T[T.length-1].has(a));
+  if(C.lengths.length<2){$("more").hidden=true;return}
+  $("seg").innerHTML=C.lengths.map((l,t)=>`<button data-t="${t}">${esc(l)}<small>${cnt(t)}<span class="qw"> questions</span></small></button>`).join("");
+  let sel=r;
+  const pick=t=>{sel=t;$("tiles").innerHTML=all.map(a=>{const e=a.ends[1];return `<div class="tile${T[t].has(a)?"":" off"}" style="background:${e.col}" title="${esc(a.name)}">${e.icon?`<i class="mdi mdi-${esc(e.icon)}"></i>`:"<i></i>"}<b>${esc(a.name)}</b></div>`}).join("");
+    $("seg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.t==t));
+    $("go2").textContent=`Start ${C.lengths[t]} test (${cnt(t)} questions, ${T[t].size} axes)`};
+  $("seg").onclick=e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.t)};
+  $("go2").onclick=()=>start(sel);
+  pick(sel);$("more").hidden=false;
+}
+function start(t){L=ofLen(t);i=0;ans=[];lock=0;document.body.className="quiz";window.scrollTo(0,0);show()}
+function show(){$("num").textContent=`Question ${i+1} of ${L.length}`;$("q").textContent=L[i].text;$("back").disabled=!i}
+function pick(k){const now=Date.now();if(now-lock<250||i>=L.length)return;lock=now;ans[i]=k;i++;if(i<L.length)show();else result()}
+document.querySelectorAll("#quiz .btn").forEach(b=>b.onclick=()=>{b.blur();pick(+b.dataset.k)});
+document.addEventListener("keydown",e=>{if(document.body.className!="quiz"||e.repeat)return;const k={"1":4,"2":3,"3":2,"4":1,"5":0}[e.key];if(k!=null)pick(k);else if(e.key=="Backspace")$("back").click()});
+$("back").onclick=()=>{if(i>0){i--;lock=0;show()}};
+$("again").onclick=()=>{document.body.className="";window.scrollTo(0,0)};
+
+const ink=h=>{let x=h.slice(1);if(x.length==3)x=x.replace(/./g,c=>c+c);const n=parseInt(x,16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)<140?"#fff":"#222"};
+function lean(x,e){const m=Math.abs(x),name=e.name,lc=/^.[a-z]/.test(name)?name[0].toLowerCase()+name.slice(1):name;
+  const lab=(C.labels.find(l=>m<=l[0])||C.labels[C.labels.length-1])[1];return lab.replace(/\{end\}/g,lc).replace(/\{End\}/g,name)}
+function result(){
+  const s=new Map,n=new Map;
+  L.forEach((q,k)=>q.eff.forEach(e=>{s.set(e.ax,(s.get(e.ax)||0)+(ans[k]-2)*e.dir*e.w);n.set(e.ax,(n.get(e.ax)||0)+e.w)}));
+  const v=new Map;s.forEach((x,a)=>v.set(a,x/(2*n.get(a))*100));
+  const cx=v.get(C.across)||0,cy=v.get(C.up)||0,mid=C.labels[0][0];
+  $("lab").textContent=Math.abs(cx)<mid&&Math.abs(cy)<mid?C.middle:C.corners[(cy>=0?"top":"bottom")+" "+(cx>=0?"right":"left")]||"";
+  const g=[],m=30,w=400,h=200,O=m+h;
+  g.push(`<rect x="${m}" y="${m}" width="${h}" height="${h}" fill="#FF7575"/><rect x="${O}" y="${m}" width="${h}" height="${h}" fill="#42AAFF"/><rect x="${m}" y="${O}" width="${h}" height="${h}" fill="#9AED97"/><rect x="${O}" y="${O}" width="${h}" height="${h}" fill="#C09AEA"/>`);
+  for(let k=1;k<20;k++){const p=m+k*w/20;g.push(`<line x1="${p}" y1="${m}" x2="${p}" y2="${m+w}" stroke="#fff" stroke-opacity=".7"/><line x1="${m}" y1="${p}" x2="${m+w}" y2="${p}" stroke="#fff" stroke-opacity=".7"/>`)}
+  g.push(`<line x1="${O}" y1="${m}" x2="${O}" y2="${m+w}" stroke="#000" stroke-width="2"/><line x1="${m}" y1="${O}" x2="${m+w}" y2="${O}" stroke="#000" stroke-width="2"/><rect x="${m}" y="${m}" width="${w}" height="${w}" fill="none" stroke="#000" stroke-width="2"/>`);
+  const t=(x,y,s,r)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-family="Montserrat,sans-serif" font-weight="700" fill="#555" ${r?`transform="rotate(-90 ${x} ${y})"`:""}>${esc(s)}</text>`;
+  g.push(t(O,20,C.up.ends[1].name),t(O,452,C.up.ends[0].name),t(20,O,C.across.ends[0].name,1),t(450,O,C.across.ends[1].name,1));
+  g.push(`<circle cx="${O+cx/100*h}" cy="${O-cy/100*h}" r="8" fill="#e00" stroke="#000" stroke-width="1.5"/>`);
+  $("map").innerHTML=g.join("");
+  const thr=innerWidth<600?30:14,box=e=>`<div class="ico" style="background:${e.col}">${icon(e)}<span${e.name.length>10?' class="lg"':""}>${esc(e.name)}</span></div>`;
+  $("bars").innerHTML=C.axes.filter(a=>v.has(a)).map(a=>{const x=v.get(a),r=(x+100)/2,l=100-r,[e0,e1]=a.ends;
+    return `<p class="axn"><b>${esc(a.name)} Axis: </b><span>${esc(lean(x,x<0?e0:e1))}</span></p><div class="axis">${box(e0)}<div class="bar"><div style="width:${l}%;background:${e0.col};color:${ink(e0.col)}">${l>=thr?l.toFixed(1)+"%":""}</div><div style="width:${r}%;background:${e1.col};color:${ink(e1.col)}">${r>=thr?r.toFixed(1)+"%":""}</div></div>${box(e1)}</div>`}).join("");
+  document.body.className="res";window.scrollTo(0,0);
+}
+
+fetch("config.txt",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("config.txt not found");return r.text()}).then(text=>{
+  const out=parse(text);C=out.C;
+  if(out.errs.length){const grp=new Map;out.errs.forEach(e=>{const k=e.msg.replace(/^"[^"]*"/,"").length&&/isn't the end|isn't one of your lengths/.test(e.msg)?e.msg:e.msg+"\u0000"+e.n;if(!grp.has(k))grp.set(k,{...e,ns:[]});grp.get(k).ns.push(e.n)});
+    $("errs").innerHTML=[...grp.values()].slice(0,30).map(e=>{const ns=e.ns.filter(Boolean),many=ns.length>1;return `<li>${ns.length?`<b>Line${many?"s":""} ${ns.length>6?ns.slice(0,6).join(", ")+` and ${ns.length-6} more`:ns.join(", ")}:</b> `:""}${esc(e.msg)}${e.line&&!many?`<br><code>${esc(e.line)}</code>`:""}</li>`}).join("");document.body.className="err";return}
+  home();
+}).catch(e=>{$("errs").innerHTML=`<li>${esc(e.message)}. Put config.txt in the same folder as this page.</li>`;document.body.className="err"});
+}
+</script>
+</body>
+</html>
