@@ -315,7 +315,9 @@ function result(rec){
   showRes(v,LT,false,rec?"push":"none");
   if(rec&&C.sheet){const d={length:C.lengths[LT],secs:Math.round((Date.now()-T0)/1000)};C.axes.forEach(a=>{if(v.has(a))d[key(a)]=Math.round(v.get(a)*10)/10});
     if(tp.length&&gen!=null)d[key(C.up)+"_general"]=Math.round(gen*10)/10;
-    try{fetch(C.sheet,{method:"POST",mode:"no-cors",keepalive:true,body:JSON.stringify(d)}).catch(()=>{})}catch(e){}}
+    // sendBeacon is the most reliable way across browsers (Safari included); plain fetch is the fallback
+    const body=JSON.stringify(d);let sent=false;try{sent=!!(navigator.sendBeacon&&navigator.sendBeacon(C.sheet,new Blob([body],{type:"text/plain;charset=UTF-8"})))}catch(e){}
+    if(!sent)try{fetch(C.sheet,{method:"POST",mode:"no-cors",body}).catch(()=>{})}catch(e){}}
   if(rec){track("finish-"+slug(C.lengths[LT]),"Finished "+C.lengths[LT]);track("result-"+slug($("lab").textContent||"none"),"Result: "+$("lab").textContent)}}
 function showRes(v,LT,shared,mode){
   const cx=v.get(C.across)||0,cy=v.get(C.up)||0,mid=C.labels[0][0];
