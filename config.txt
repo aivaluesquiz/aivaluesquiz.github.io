@@ -138,7 +138,7 @@ Normal     | Anti-AI | AI will mostly be used to manipulate and watch people.
 Long       | Pro-AI | AI will help people live longer, healthier lives.
 Long       | Anti-AI | AI will make most people's work less meaningful.
 Extra long | Pro-AI | AI will help cure diseases that have been untreatable for centuries.
-Extra long | Anti-AI | AI poses a real risk of wiping out humanity.
+Extra long | Anti-AI | Most people will end up worse off because of AI.
 
 [axis] Regulation
 icon: gavel
@@ -185,7 +185,7 @@ Normal     | Protect jobs | Governments should slow automation in industries whe
 Normal     | Automate     | Self-driving lorries should replace human drivers as soon as they are safer.
 Normal     | Protect jobs | Companies should be banned from replacing customer service staff with AI.
 Normal     | Automate     | Protecting jobs from AI just keeps people doing work a machine could do better.
-Extra long | Protect jobs | Companies that replace staff with AI should have to retrain them.
+Extra long | Protect jobs | Companies that replace workers with AI should have to keep paying them for a year.
 Extra long | Automate     | Much of office work is busywork that AI should take over.
 Extra long | Protect jobs | Creative jobs like illustration, voice acting and writing should be protected from AI.
 Extra long | Automate     | A basic income paid for by AI would be better than having to work.
@@ -251,6 +251,8 @@ Long       | Solvable   | AI labs are making real progress on safety.
 Long       | Impossible | If an AI developed goals of its own, it would probably hide them from us.
 Long       | Solvable   | With enough testing, we can know whether an AI is safe.
 Long       | Impossible | An AI trained to be helpful will probably end up with goals nobody intended.
+Long       | Impossible | AI poses a real risk of wiping out humanity.
+Long       | Solvable   | Fears of AI wiping out humanity are science fiction.
 Extra long | Impossible | If AI gets smart enough, it will be able to deceive the people who built it.
 Extra long | Solvable   | AI can be taught human values, much like a child can.
 
@@ -297,9 +299,9 @@ about: Whether countries should cooperate and limit military AI, or race to buil
 left:  Cooperate | handshake | #03a9f4
 right: Arms race | tank | #b71c1c
 
-Long       | Arms race | The West must win the AI race against China, whatever it takes.
+Long       | Arms race | My country must lead the world in AI, whatever it takes.
 Long       | Cooperate | AI needs an international treaty, like nuclear weapons.
-Long       | Arms race | Bans on exporting AI chips to rival countries are justified.
+Long       | Arms race | Countries are right to stop rivals from getting the most advanced AI chips.
 Long       | Cooperate | It's worth slowing down military AI to reach an international treaty on it.
 Long       | Arms race | The military and intelligence services should get the best AI first.
 Long       | Cooperate | An AI arms race is more dangerous than losing the race.
@@ -381,5 +383,5 @@ Extra long | Unhealthy | AI will never be a good substitute for a human therapis
 Extra long | Fine      | AI therapy apps can genuinely help people who can't afford a therapist.
 Extra long | Unhealthy | AI companions will make people lonelier.
 Extra long | Fine      | Falling in love with an AI can be real love.
-Extra long | Unhealthy | AI companion apps should be banned for under-18s.
+Extra long | Unhealthy | Treating an AI as a friend is unhealthy.
 Extra long | Fine      | An AI friend is better than no friend at all.

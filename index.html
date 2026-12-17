@@ -268,25 +268,37 @@ $("again").onclick=()=>{document.body.className="";try{history.pushState(null,""
 const ink=h=>{let x=h.slice(1);if(x.length==3)x=x.replace(/./g,c=>c+c);const n=parseInt(x,16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)<140?"#fff":"#222"};
 function lean(x,e){const m=Math.abs(x),name=e.name,lc=/^.[a-z]/.test(name)?name[0].toLowerCase()+name.slice(1):name;
   const lab=(C.labels.find(l=>m<=l[0])||C.labels[C.labels.length-1])[1];return lab.replace(/\{end\}/g,lc).replace(/\{End\}/g,name)}
+// Closest matches. Each: name, description, home on the compass (across, up), and signature axes.
+// A match only comes up if the quiz asked every signature axis, so its description never claims
+// a view the quiz didn't ask about. With no extra axes asked (Short), you get your quadrant.
 const MATCH=[
- ["Accelerationist","Build it fast, build it open, let the market sort it out.",{Capability:80,Outlook:80,Regulation:70,Openness:40,Ownership:-50,Work:60}],
- ["Responsible Builder","AI will change everything for the better, as long as it's tested and regulated.",{Capability:70,Outlook:50,Regulation:-50,Alignment:40,Openness:-20}],
- ["Doomer","AI is coming fast and we can't control it. Slow down or stop.",{Capability:80,Outlook:-70,Regulation:-80,Alignment:-70,Openness:-50,Security:-50}],
- ["AI Socialist","AI could free everyone from work, if the public owns it.",{Outlook:40,Ownership:80,Work:50,Regulation:-40}],
- ["Open-Source Libertarian","AI should be free to build, share and run, with no gatekeepers.",{Openness:80,Regulation:70,Ownership:-60,Surveillance:-60,Copyright:60}],
- ["Human-First","AI is overhyped and harmful. Protect people, jobs and art from it.",{Capability:-60,Outlook:-70,Work:-70,Copyright:-70,Creativity:-70}],
- ["Hype Skeptic","Chatbots are clever autocomplete, and the hype will fade.",{Capability:-80,LLMs:-60,Mind:-60,Outlook:-10}],
- ["Creative Defender","Art and creative work belong to people. Training on it is theft.",{Copyright:-80,Creativity:-80,Work:-40,"Personal use":-50}],
- ["AI Hawk","AI is a race between nations, and we have to win it.",{Security:80,Surveillance:50,Openness:-50,Capability:60}],
- ["Pragmatist","AI is a handy tool: useful, overhyped, and nothing to panic about.",{Capability:-40,Outlook:40,"Personal use":60,Regulation:0}],
- ["Green Skeptic","AI isn't worth what it costs the planet.",{Environment:-80,Regulation:-40,Outlook:-30}],
- ["Digital Rights Defender","Keep AI away from surveillance and out of the hands of a few giants.",{Surveillance:-80,Openness:50,Regulation:-30,Ownership:30}],
- ["Transhumanist","Minds can run on silicon, and AI will be our partner, maybe our successor.",{Capability:90,Mind:80,Relationships:60,Outlook:60,LLMs:40}],
- ["Moderate","You see both sides of most AI debates.",{}]
+ ["Accelerationist", "AI will change everything for the better, so build it as fast as possible.", 80, 70, {"Regulation": 70, "Work": 60}],
+ ["Responsible Builder", "AI will change everything for the better, as long as it's properly regulated.", 60, 40, {"Regulation": -50}],
+ ["Doomer", "AI is coming fast and it's dangerous. Slow it down.", 80, -60, {"Regulation": -80}],
+ ["Pragmatist", "AI is a handy tool: useful, overhyped, and nothing to panic about.", -40, 40, {}],
+ ["Hype Skeptic", "AI is far less capable than the hype says.", -80, 0, {}],
+ ["Human-First", "AI is overhyped and harmful. Protect people, jobs and art from it.", -40, -70, {"Work": -70, "Copyright": -60, "Creativity": -60}],
+ ["Creative Defender", "Art belongs to people. Training AI on it is theft.", -20, -40, {"Copyright": -80, "Creativity": -80}],
+ ["Green Skeptic", "AI isn't worth what it costs the planet.", 20, -40, {"Environment": -80}],
+ ["AI Socialist", "Let AI do the work, as long as the public owns it.", 40, 20, {"Ownership": 80, "Work": 50}],
+ ["Open-Source Libertarian", "AI should be free to build, share and run, with no gatekeepers.", 20, 50, {"Openness": 80, "Regulation": 60}],
+ ["AI Hawk", "AI is a race between nations, and we have to win it.", 70, 10, {"Security": 80}],
+ ["Transhumanist", "Minds can run on silicon, and AI will be our partner.", 95, 55, {"Mind": 80}],
+ ["Digital Rights Defender", "Keep AI out of surveillance and out of the hands of a few giants.", -10, -20, {"Surveillance": -80, "Openness": 40}],
+ ["Everyday User", "AI is part of your daily life, and you're glad it is.", 0, 60, {"Personal use": 80}],
+ ["Job Protector", "AI will take jobs, and workers need protecting from it.", 50, -40, {"Work": -80}],
+ ["Cautious", "AI worries you more than it excites you.", 0, -50, {}],
+ ["Moderate", "You see both sides of most AI debates.", 0, 0, {}]
 ];
+const QUAD={"Accelerationist": "AI will change the world, and that's a good thing.", "Doomer": "AI will change the world, and that's a bad thing.", "Pragmatist": "AI is a useful tool, but the hype is overblown.", "Skeptic": "AI is overhyped, and what it does do is mostly harmful.", "Centrist": "You're in two minds about what AI can do and whether it's good."};
 const key=a=>a.name.toLowerCase().replace(/[^a-z0-9]+/g,"");
-function closest(v){let best=null,bd=1e9;
-  MATCH.forEach(([n,d,vec])=>{const ks=Object.keys(vec);if(ks.length&&ks.filter(x=>C.axes.some(a=>a.name==x&&v.has(a))).length*2<ks.length)return;let s=0,k=0;C.axes.forEach(a=>{if(!v.has(a))return;const t=vec[a.name]??0,w=a.name in vec?1:.25;s+=w*(v.get(a)-t)**2;k+=w});const dd=s/k;if(dd<bd){bd=dd;best=[n,d]}});return best}
+function closest(v){const S=0.8,O=0.25,byName=n=>C.axes.find(a=>a.name==n);let best=null,bd=1e9;
+  // matching uses the plain pro/anti statements: the topic axes already count on their own below
+  const tp=C.mix.filter(a=>v.has(a)),w=C.upw??.5,up=tp.length&&w>0?Math.max(-100,Math.min(100,(v.get(C.up)-(1-w)*tp.reduce((t,a)=>t+v.get(a),0)/tp.length)/w)):v.get(C.up);
+  MATCH.forEach(([n,d,cx,cy,sig])=>{const sa=Object.keys(sig).map(byName);if(sa.some(a=>!a||!v.has(a)))return;
+    let s=(v.get(C.across)-cx*S)**2+(up-cy*S)**2,wt=2;
+    v.forEach((x,a)=>{if(a==C.across||a==C.up)return;const k=a.name in sig?1.5:O;s+=k*(x-(sig[a.name]||0)*S)**2;wt+=k});
+    if(s/wt<bd){bd=s/wt;best=[n,d]}});return best}
 function result(rec){
   const s=new Map,n=new Map;
   L.forEach((q,k)=>q.eff.forEach(e=>{s.set(e.ax,(s.get(e.ax)||0)+(ans[k]-2)*e.dir*e.w);n.set(e.ax,(n.get(e.ax)||0)+e.w)}));
@@ -310,8 +322,8 @@ function showRes(v,LT,shared,mode){
   const thr=innerWidth<600?30:14,box=(e,a)=>`<div class="ico" style="background:${e.col}"${tip(a)}>${icon(e)}<span${e.name.length>10?' class="lg"':""}>${esc(e.name)}</span></div>`;
   $("bars").innerHTML=C.axes.filter(a=>v.has(a)&&a!=C.across&&a!=C.up).map(a=>{const x=v.get(a),r=(x+100)/2,l=100-r,[e0,e1]=a.ends;
     return `<p class="axn"><b>${esc(a.name)} Axis: </b><span>${esc(lean(x,x<0?e0:e1))}</span></p><div class="axis">${box(e0,a)}<div class="bar"><div style="width:${l}%;background:${e0.col};color:${ink(e0.col)}">${l>=thr?l.toFixed(1)+"%":""}</div><div style="width:${r}%;background:${e1.col};color:${ink(e1.col)}">${r>=thr?r.toFixed(1)+"%":""}</div></div>${box(e1,a)}</div>`}).join("");
-  const lab=$("lab").textContent,few=[...v.keys()].filter(a=>a!=C.across&&a!=C.up).length<3,qm=MATCH.find(m=>m[0]==lab);
-  const [mn,md]=few?[lab,qm?qm[1]:lab==C.middle?"You see both sides of most AI debates.":lab=="Skeptic"?"AI is overhyped, and its harms are real.":""]:closest(v);$("match").textContent=mn;$("matchd").textContent=md;
+  const lab=$("lab").textContent,few=![...v.keys()].some(a=>a!=C.across&&a!=C.up);
+  const [mn,md]=few?[lab,QUAD[lab]||""]:closest(v);$("match").textContent=mn;$("matchd").textContent=md;
   const q="?"+C.axes.filter(a=>v.has(a)).map(a=>key(a)+"="+Math.round(v.get(a))).join("&");
   const url=(C.site?"https://"+C.site+"/":location.href.split(/[?#]/)[0])+q;$("link").value=url;try{if(mode=="push")history.pushState({r:1},"",q)}catch(e){}
   card(v,mn,C.site||location.host||"",LT).then(d=>$("card").src=d);
