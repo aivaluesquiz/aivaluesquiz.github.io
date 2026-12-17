@@ -62,6 +62,7 @@ body.quiz #quiz,body.res #res,body.err #err{display:block}body.quiz #home,body.r
 .bar div:first-child{border-right:2px solid #222}
 .bar div:last-child{justify-content:flex-end}
 #map{display:block;width:100%;max-width:520px;margin:12px auto;background:#fff}
+#m2w{margin-top:14px}
 .note{font-size:14px;color:#777;margin:18px 4px 0}.note:empty{display:none}
 .mdesc{font-style:italic;color:#555;margin:-2px 4px 10px}
 .share{display:flex;gap:8px;max-width:700px;margin:8px auto}
@@ -111,11 +112,12 @@ body.quiz #quiz,body.res #res,body.err #err{display:block}body.quiz #home,body.r
   <h1 class="title">AIvalues</h1>
   <h1 style="margin-top:-4px">Results</h1>
   <hr>
-  <p class="axn"><b>Compass: </b><span id="lab"></span></p>
-  <p id="vals"></p>
-  <svg viewBox="0 0 460 460" id="map"></svg>
   <p class="axn"><b>Closest match: </b><span id="match"></span></p>
   <p id="matchd" class="mdesc"></p>
+  <p class="axn" id="m2w" hidden><b>Strongest view: </b><span id="m2"></span></p>
+  <p id="m2d" class="mdesc"></p>
+  <p id="vals"></p><span id="lab" hidden></span>
+  <svg viewBox="0 0 460 460" id="map"></svg>
   <div id="bars"></div>
   <p id="saved" class="note"></p>
   <hr>
@@ -167,7 +169,7 @@ function parse(text){
       else if(["top left","top right","bottom left","bottom right"].includes(k))C.corners[k]=v;
       else if(["top left text","top right text","bottom left text","bottom right text","middle text"].includes(k))C.ctext[k.replace(" text","")]=v;
       else if(k=="middle")C.middle=v;
-      else if(k=="order"){if(!["mixed","as written"].includes(norm(v)))bad(n,t,'Order must be "mixed" or "as written"');C.order=norm(v)}
+      else if(k=="order"){if(!["shuffled","mixed","as written"].includes(norm(v)))bad(n,t,'Order must be "shuffled", "mixed" or "as written"');C.order=norm(v)}
       else if(k=="intro")C.intro.push(v);
       else if(lab)C.labels.push([+lab[1],v]);
       else bad(n,t,`Unknown setting "${m[1].trim()}"`);
@@ -228,6 +230,12 @@ function parse(text){
 let C,L=[],i=0,ans=[],lock=0,T0=0;
 const ofLen=t=>{const qs=C.qs.filter(q=>q.len<=t);if(C.order!="mixed")return qs;
   const g=C.axes.map(a=>qs.filter(q=>q.eff[0].ax==a)),out=[];for(let k=0;out.length<qs.length;k++)g.forEach(x=>{if(x[k])out.push(x[k])});return out};
+// shuffled: a new random order each time, with each axis spread evenly through the quiz and never twice in a row where avoidable
+function shuffled(qs){const g=new Map;qs.forEach(q=>{const a=q.eff[0].ax;if(!g.has(a))g.set(a,[]);g.get(a).push(q)});const out=[];
+  g.forEach(x=>{for(let k=x.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[x[k],x[j]]=[x[j],x[k]]}x.forEach((q,j)=>out.push([(j+Math.random())/x.length,q]))});
+  const L=out.sort((a,b)=>a[0]-b[0]).map(x=>x[1]),ax=q=>q.eff[0].ax;
+  for(let k=1;k<L.length;k++)if(ax(L[k])==ax(L[k-1])){const j=L.findIndex((q,m)=>m>k&&ax(q)!=ax(L[k])&&ax(q)!=ax(L[k-1])&&(m+1>=L.length||ax(L[m+1])!=ax(L[k]))&&ax(L[m-1])!=ax(L[k]));if(j>0)[L[k],L[j]]=[L[j],L[k]]}
+  return L}
 const axesOf=t=>C.axes.filter(a=>C.qs.some(q=>q.len<=t&&q.eff.some(e=>e.ax==a)));
 const icon=e=>e.icon?`<i class="mdi mdi-${esc(e.icon)}"></i>`:"";
 const tip=a=>a.about?` data-tip="${esc(a.name)}|${esc(a.about)}" tabindex="0"`:"";
@@ -266,7 +274,7 @@ function home(){
   pick(sel);$("more").hidden=false;
 }
 let LT=0;
-function start(t){LT=t;T0=Date.now();track("start-"+slug(C.lengths[t]),"Started "+C.lengths[t]);L=ofLen(t);i=0;ans=[];lock=0;document.body.className="quiz";window.scrollTo(0,0);show();fitQ();try{history.pushState({q:0},"",location.pathname)}catch(e){}}
+function start(t){LT=t;T0=Date.now();track("start-"+slug(C.lengths[t]),"Started "+C.lengths[t]);L=C.order=="shuffled"?shuffled(C.qs.filter(q=>q.len<=t)):ofLen(t);i=0;ans=[];lock=0;document.body.className="quiz";window.scrollTo(0,0);show();fitQ();try{history.pushState({q:0},"",location.pathname)}catch(e){}}
 function show(){$("num").textContent=`Question ${i+1} of ${L.length}`;$("q").textContent=L[i].text;$("back").disabled=!i}
 function fitQ(){const q=$("q");if(!L.length)return;q.style.minHeight="";let h=0;for(const s of L){q.textContent=s.text;h=Math.max(h,q.offsetHeight)}q.style.minHeight=h+"px";q.textContent=L[i].text}
 addEventListener("resize",()=>{if(document.body.className=="quiz")fitQ()});
@@ -286,13 +294,18 @@ const ink=h=>{let x=h.slice(1);if(x.length==3)x=x.replace(/./g,c=>c+c);const n=p
 function lean(x,e){const m=Math.abs(x),name=e.name,lc=/^.[a-z]/.test(name)?name[0].toLowerCase()+name.slice(1):name;
   const lab=(C.labels.find(l=>m<=l[0])||C.labels[C.labels.length-1])[1];return lab.replace(/\{end\}/g,lc).replace(/\{End\}/g,name)}
 const key=a=>a.name.toLowerCase().replace(/[^a-z0-9]+/g,"");
-function closest(v){const S=0.8,O=0.25,byName=n=>C.axes.find(a=>a.name==n);let best=null,bd=1e9;
-  // matching uses the plain pro/anti statements: the topic axes already count on their own below
-  const tp=C.mix.filter(a=>v.has(a)),w=C.upw??.5,up=tp.length&&w>0?Math.max(-100,Math.min(100,(v.get(C.up)-(1-w)*tp.reduce((t,a)=>t+v.get(a),0)/tp.length)/w)):v.get(C.up);
-  C.matches.forEach(([n,d,cx,cy,sig])=>{const sa=Object.keys(sig).map(byName);if(sa.some(a=>!a||!v.has(a)))return;
-    let s=(v.get(C.across)-cx*S)**2+(up-cy*S)**2,wt=2;
-    v.forEach((x,a)=>{if(a==C.across||a==C.up)return;const k=a.name in sig?1.5:O;s+=k*(x-(sig[a.name]||0)*S)**2;wt+=k});
-    if(s/wt<bd){bd=s/wt;best=[n,d]}});return best}
+// Headline: the nearest compass-only match to the dot on the grid (matches with no signature axes).
+// Extra: the topic match the person fits most strongly, if every one of its signature axes was asked
+// and scored at least 75% of the way to its target (e.g. -60 or below for -80).
+// If several qualify, the one covering the most signature axes wins; among those, the one the
+// person is most extreme on (average score towards each target). Ties: listed first.
+function closest(v){const S=0.8,x=v.get(C.across)||0,y=v.get(C.up)||0;let best=null,bd=1e9,ex=null,eb=0;
+  C.matches.forEach(([n,d,cx,cy,sig])=>{const ks=Object.keys(sig);
+    if(!ks.length){const s=(x-cx*S)**2+(y-cy*S)**2;if(s<bd){bd=s;best=[n,d]}return}
+    const sa=ks.map(k=>C.axes.find(a=>a.name==k));if(sa.some(a=>!a||!v.has(a)))return;
+    if(ks.some((k,m)=>sig[k]&&v.get(sa[m])/sig[k]<.75))return;
+    const r=ks.length*1000+ks.reduce((t,k,m)=>t+v.get(sa[m])*Math.sign(sig[k]),0)/ks.length;if(r>eb){eb=r;ex=[n,d]}});
+  if(best&&ex&&ex[0]==best[0])ex=null;return best&&[...best,ex]}
 function result(rec){
   const s=new Map,n=new Map;
   L.forEach((q,k)=>q.eff.forEach(e=>{s.set(e.ax,(s.get(e.ax)||0)+(ans[k]-2)*e.dir*e.w);n.set(e.ax,(n.get(e.ax)||0)+e.w)}));
@@ -327,22 +340,23 @@ function showRes(v,LT,shared,mode){
   $("bars").innerHTML=C.axes.filter(a=>v.has(a)&&a!=C.across&&a!=C.up).map(a=>{const x=v.get(a),r=(x+100)/2,l=100-r,[e0,e1]=a.ends;
     return `<p class="axn"><b>${esc(a.name)} Axis: </b><span>${esc(lean(x,x<0?e0:e1))}</span></p><div class="axis">${box(e0,a)}<div class="bar"><div style="width:${l}%;background:${e0.col};color:${ink(e0.col)}">${l>=thr?l.toFixed(1)+"%":""}</div><div style="width:${r}%;background:${e1.col};color:${ink(e1.col)}">${r>=thr?r.toFixed(1)+"%":""}</div></div>${box(e1,a)}</div>`}).join("");
   const few=![...v.keys()].some(a=>a!=C.across&&a!=C.up);
-  const [mn,md]=few||!C.matches.length?[lab,qk.endsWith("line")?"You sit right on the line between two quadrants.":C.ctext[qk]||""]:closest(v)||[lab,""];$("match").textContent=mn;$("matchd").textContent=md;
+  const cm=C.matches.length?closest(v):null,[mn,md,m2]=cm||[lab,qk.endsWith("line")?"You sit right on the line between two quadrants.":C.ctext[qk]||"",null];
+  $("match").textContent=mn;$("matchd").textContent=md;$("m2w").hidden=!m2;$("m2").textContent=m2?m2[0]:"";$("m2d").textContent=m2?m2[1]:"";
   const q="?"+C.axes.filter(a=>v.has(a)).map(a=>key(a)+"="+Math.round(v.get(a))).join("&");
   const url=(C.site?"https://"+C.site+"/":location.href.split(/[?#]/)[0])+q;$("link").value=url;try{if(mode=="push")history.pushState({r:1},"",q)}catch(e){}
-  card(v,mn,C.site||location.host||"",LT).then(d=>$("card").src=d);
+  card(v,mn,C.site||location.host||"",LT,m2&&m2[0]).then(d=>$("card").src=d);
   document.body.className="res";window.scrollTo(0,0);
 }
-async function card(v,mn,url,LT){
+async function card(v,mn,url,LT,m2){
   try{await Promise.all(["700 80px Montserrat","300 50px Montserrat","400 50px Montserrat","48px \"Material Design Icons\""].map(f=>document.fonts.load(f)))}catch(e){}
   const glyph=n=>{const i=document.createElement("i");i.className="mdi mdi-"+n;i.style.cssText="position:absolute;left:-999px";document.body.appendChild(i);const c=getComputedStyle(i,"::before").content;i.remove();return c&&c!="none"?c.replace(/^["']|["']$/g,""):""};
   const fit=(t,max,px,wt)=>{let s=px;g.font=`${wt} ${s}px Montserrat, sans-serif`;while(s>12&&g.measureText(t).width>max){s--;g.font=`${wt} ${s}px Montserrat, sans-serif`}};
   // same layout as the 8values share image: 800 wide, title + result top left,
   // site + edition top right, then one bar per axis with icon tiles at both ends
-  const ax=C.axes.filter(a=>v.has(a)),W=800,P=118,B0=178,H=B0+(ax.length-1)*P+106,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  const ax=C.axes.filter(a=>v.has(a)),W=800,P=118,B0=m2?244:178,H=B0+(ax.length-1)*P+106,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
   g.fillStyle="#eee";g.fillRect(0,0,W,H);g.fillStyle="#222";
   g.textAlign="left";g.font="700 80px Montserrat, sans-serif";g.fillText(C.title,24,92);const tw=g.measureText(C.title).width;
-  fit(mn,W-48,56,300);g.fillText(mn,24,146);
+  fit(mn,W-48,56,300);g.fillText(mn,24,146);if(m2){const t="Strongest view: "+m2;fit(t,W-48,32,300);g.fillText(t,24,190)}
   g.textAlign="right";fit(url,W-tw-72,30,300);g.fillText(url,W-24,52);g.font="300 30px Montserrat, sans-serif";g.fillText(C.lengths[LT]+" Edition",W-24,88);
   const T=97,X=26,bx=X+T-6,bw=W-2*bx;
   const tile=(e,x,b)=>{const ty=b-6;g.fillStyle="#222";g.beginPath();g.roundRect(x,ty,T,T+2,8);g.fill();g.fillStyle=e.col;g.fillRect(x+6,ty+6,T-12,T-34);

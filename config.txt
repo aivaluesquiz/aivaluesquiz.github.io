@@ -1,14 +1,9 @@
 # ==========================================================
 #  AIVALUES — QUIZ SETTINGS
 # ==========================================================
-#  Edit this file to change the quiz. Save it, reload the site.
-#  Lines starting with # are notes for you; the site ignores them.
-#  If something is wrong, the site shows a message saying which
-#  line to fix instead of the quiz.
-#
 #  QUICK GUIDE
-#  - Add a question:    copy any question line and change it.
-#  - Remove a question: delete its line (or put # in front).
+#  - Add a question: copy any question line and change it.
+#  - Remove a question: delete its line
 #  - Move a question to another length: change its first word
 #    (Short, Normal, Long or Extra long).
 #  - Change what a question measures: change its middle part to
@@ -25,39 +20,22 @@
 
 
 [settings]
-
 title: AIvalues
-
-# Your site's address. Used for share links and the share image.
 site: aivaluesquiz.github.io
-
-# Visitor stats (free, from goatcounter.com). Put your GoatCounter
-# code here, e.g. "aivalues" if your dashboard is
-# aivalues.goatcounter.com. Leave it empty to turn stats off.
 analytics: aivalues
-
-# Anonymous results sheet. Each finished quiz adds one row with the
-# length, time taken and every axis score (no answers, no names).
-# Put your Apps Script web app address here (see collector.gs).
-# Leave it empty to turn it off.
-results sheet:
+results sheet: https://script.google.com/macros/s/AKfycbyIu4KCTldj8WPiDmnYbF7NW46y14dJQDvAMtjMENXwpmw0AdYw8nVCggb5oyiIVNFR/exec
 results sheet note: Your scores are saved anonymously, with no name or personal details, to help improve the quiz.
 
-# The text on the home page. Each intro line is one paragraph.
 intro: AIvalues is a quiz that places you on two main axes: how capable you think AI will become, and whether you're for or against it overall. Longer versions also score you on topics like jobs, art, ownership and safety.
 intro: You will be shown a series of statements. For each one, choose how much you agree or disagree. If you don't know, choose neutral.
 lengths: Short, Normal, Long, Extra long
 recommended length: Normal
 
-# The two axes that make up the compass grid. Use axis names.
+# The two axes that make up the compass grid
 across: Capability
 up: AI stance
 
-# The up-down position also counts these topic axes (only the ones
-# the chosen length asks about). Their right-hand end must be the
-# pro-AI side. "up weight" is how much the up axis itself counts,
-# in %; the rest is the average of the topics. Short has no topics,
-# so there it is the up axis alone.
+# Topics to include in the up axis weight, ontop of the dedicated up axis questions
 up topics: Regulation, Copyright, Work, Environment, Creativity, Alignment, Information, Personal use, Education, Relationships
 up weight: 60
 
@@ -85,9 +63,10 @@ label 30: Leaning {end}
 label 60: {End}
 label 100: Strongly {end}
 
-# Question order: "mixed" takes turns between axes,
-# "as written" keeps the order of this file.
-order: mixed
+# Question order: "shuffled" gives everyone a new random order, with
+# each topic spread evenly through the quiz. "mixed" takes turns
+# between axes in a fixed order. "as written" keeps this file's order.
+order: shuffled
 
 
 # ==========================================================
@@ -404,33 +383,55 @@ Extra long | Fine      | An AI friend is better than no friend at all.
 
 
 # ==========================================================
-#  CLOSEST MATCHES (shown on the results page on longer lengths)
+#  CLOSEST MATCHES
 # ==========================================================
 #  name | across, up | signature axes | description
-#  - across, up: where this match sits on the compass (-100 to 100).
-#  - signature axes: the axes that define it, each with where it
-#    sits (-100 = left end, 100 = right end). A match is only
-#    offered if the quiz asked about all of its signature axes.
-#    Use - for none.
-#  The person gets the match nearest to all their answers.
+#  - across, up: the match's spot on the compass (-100 to 100).
+#  - signature axes: - for a compass match, or the topic axes
+#    that define a topic match, each with where it sits
+#    (-100 = left end, 100 = right end).
+#
+#  The headline result is the compass match nearest the dot.
+#  A topic match is added underneath as "Strongest view" when
+#  the quiz asked all its signature axes and the person got at
+#  least 3/4 of the way to each (e.g. -60 or below for -80).
+#  Topic descriptions should only talk about their topic, since
+#  the headline already covers capability and pro/anti.
+#  If several fit, the one covering the most of the person's
+#  views wins, then the one they're most extreme on.
 # ==========================================================
 
 [matches]
 
-Accelerationist         | 80, 70   | Regulation 70, Work 60 | AI will change everything for the better, so build it as fast as possible.
-Responsible Builder     | 60, 40   | Regulation -50 | AI will change everything for the better, as long as it's properly regulated.
-Doomer                  | 80, -60  | Regulation -80 | AI is coming fast and it's dangerous. Slow it down.
+# Compass matches
+Accelerationist         | 80, 75   | - | AI will change everything for the better, so build it as fast as possible.
+Optimist                | 40, 40   | - | AI will be a big deal, and mostly a good one.
+Enthusiast              | 0, 70    | - | You like AI, whatever it ends up being able to do.
 Pragmatist              | -40, 40  | - | AI is a handy tool: useful, overhyped, and nothing to panic about.
+Futurist                | 80, 0    | - | AI will change everything. Whether that's good is still open.
+Moderate                | 0, 0     | - | You see both sides of most AI debates.
 Hype Skeptic            | -80, 0   | - | AI is far less capable than the hype says.
-Human-First             | -40, -70 | Work -70, Copyright -60, Creativity -60 | AI is overhyped and harmful. Protect people, jobs and art from it.
+Wary                    | 40, -40  | - | AI will matter a lot, and that makes you uneasy.
+Critic                  | 0, -50   | - | You see more harm than good in AI.
+Doubter                 | -40, -40 | - | AI is overhyped, and you're not keen on it.
+Doomer                  | 80, -70  | - | AI is coming fast and it's dangerous. Slow it down.
+Rejecter                | -80, -70 | - | AI is overhyped and harmful. The world would be better without it.
+
+# Topic matches
 Creative Defender       | -20, -40 | Copyright -80, Creativity -80 | Art belongs to people. Training AI on it is theft.
+Human-First             | -40, -70 | Work -70, Copyright -60, Creativity -60 | Protect people's jobs and art from AI.
+Job Protector           | 50, -40  | Work -80 | Whatever AI can do, workers come first.
+Regulator               | 60, 40   | Regulation -80 | AI needs strict rules and oversight.
 Green Skeptic           | 20, -40  | Environment -80 | AI isn't worth what it costs the planet.
 AI Socialist            | 40, 20   | Ownership 80, Work 50 | Let AI do the work, as long as the public owns it.
 Open-Source Libertarian | 20, 50   | Openness 80, Regulation 60 | AI should be free to build, share and run, with no gatekeepers.
 AI Hawk                 | 70, 10   | Security 80 | AI is a race between nations, and we have to win it.
-Transhumanist           | 95, 55   | Mind 80 | Minds can run on silicon, and AI will be our partner.
+Turingist               | 95, 55   | Mind 80 | If AI acts like it thinks, asking whether it 'really' does is meaningless.
 Digital Rights Defender | -10, -20 | Surveillance -80, Openness 40 | Keep AI out of surveillance and out of the hands of a few giants.
 Everyday User           | 0, 60    | Personal use 80 | AI is part of your daily life, and you're glad it is.
-Job Protector           | 50, -40  | Work -80 | AI will take jobs, and workers need protecting from it.
-Cautious                | 0, -50   | - | AI worries you more than it excites you.
-Moderate                | 0, 0     | - | You see both sides of most AI debates.
+Safety Advocate         | 60, 20   | Alignment -70, Regulation -60 | Get AI safety right before anything else.
+Truth Defender          | 20, -30  | Information -90 | AI will flood the world with fakes and lies.
+Free Marketeer          | 50, 40   | Ownership -80, Regulation 50 | Governments should stay out of AI.
+Security First          | 40, 10   | Surveillance 80 | AI should help keep people safe, even if it costs some privacy.
+Companion Fan           | 0, 50    | Relationships 80 | AI friends and companions are fine by you.
+Old-School              | -20, -30 | Education -80, Relationships -60 | Keep AI out of classrooms and out of people's personal lives.
