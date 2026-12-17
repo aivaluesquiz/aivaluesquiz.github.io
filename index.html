@@ -62,6 +62,7 @@ body.quiz #quiz,body.res #res,body.err #err{display:block}body.quiz #home,body.r
 .bar div:first-child{border-right:2px solid #222}
 .bar div:last-child{justify-content:flex-end}
 #map{display:block;width:100%;max-width:520px;margin:12px auto;background:#fff}
+.note{font-size:14px;color:#777;margin:18px 4px 0}.note:empty{display:none}
 .mdesc{font-style:italic;color:#555;margin:-2px 4px 10px}
 .share{display:flex;gap:8px;max-width:700px;margin:8px auto}
 .share input{flex:1;min-width:0;font:15px Roboto,sans-serif;padding:8px 10px;border:2px solid #222;border-radius:8px;background:#fff}
@@ -116,6 +117,7 @@ body.quiz #quiz,body.res #res,body.err #err{display:block}body.quiz #home,body.r
   <p class="axn"><b>Closest match: </b><span id="match"></span></p>
   <p id="matchd" class="mdesc"></p>
   <div id="bars"></div>
+  <p id="saved" class="note"></p>
   <hr>
   <p>Share your results with this link, or save the image below.</p>
   <div class="share"><input id="link" readonly><button class="small" id="copy">Copy link</button></div>
@@ -154,6 +156,8 @@ function parse(text){
       else if(k=="site")C.site=v.replace(/^https?:\/\//,"").replace(/\/+$/,"");
       else if(k=="analytics"){const c=v.toLowerCase().replace(/^https?:\/\//,"").replace(/\.goatcounter\.com.*$/,"").trim();
         if(c&&!/^[a-z0-9-]+$/.test(c))bad(n,t,'The analytics code should be just your GoatCounter code, e.g. "aivalues" from aivalues.goatcounter.com');else C.gc=c}
+      else if(k=="results sheet"){if(v&&!/^https:\/\/script\.google\.com\/\S+\/exec$/.test(v))bad(n,t,'The results sheet should be your Apps Script web app address: it starts with https://script.google.com/ and ends with /exec');else C.sheet=v}
+      else if(k=="results sheet note")C.sheetNote=v;
       else if(k=="lengths")C.lengths=v.split(",").map(x=>x.trim()).filter(Boolean);
       else if(k=="recommended length")C.rec=[v,n,t];
       else if(k=="across")C.across=[v,n,t];
@@ -221,7 +225,7 @@ function parse(text){
 }
 
 /* ---------- quiz ---------- */
-let C,L=[],i=0,ans=[],lock=0;
+let C,L=[],i=0,ans=[],lock=0,T0=0;
 const ofLen=t=>{const qs=C.qs.filter(q=>q.len<=t);if(C.order!="mixed")return qs;
   const g=C.axes.map(a=>qs.filter(q=>q.eff[0].ax==a)),out=[];for(let k=0;out.length<qs.length;k++)g.forEach(x=>{if(x[k])out.push(x[k])});return out};
 const axesOf=t=>C.axes.filter(a=>C.qs.some(q=>q.len<=t&&q.eff.some(e=>e.ax==a)));
@@ -262,7 +266,7 @@ function home(){
   pick(sel);$("more").hidden=false;
 }
 let LT=0;
-function start(t){LT=t;track("start-"+slug(C.lengths[t]),"Started "+C.lengths[t]);L=ofLen(t);i=0;ans=[];lock=0;document.body.className="quiz";window.scrollTo(0,0);show();fitQ();try{history.pushState({q:0},"",location.pathname)}catch(e){}}
+function start(t){LT=t;T0=Date.now();track("start-"+slug(C.lengths[t]),"Started "+C.lengths[t]);L=ofLen(t);i=0;ans=[];lock=0;document.body.className="quiz";window.scrollTo(0,0);show();fitQ();try{history.pushState({q:0},"",location.pathname)}catch(e){}}
 function show(){$("num").textContent=`Question ${i+1} of ${L.length}`;$("q").textContent=L[i].text;$("back").disabled=!i}
 function fitQ(){const q=$("q");if(!L.length)return;q.style.minHeight="";let h=0;for(const s of L){q.textContent=s.text;h=Math.max(h,q.offsetHeight)}q.style.minHeight=h+"px";q.textContent=L[i].text}
 addEventListener("resize",()=>{if(document.body.className=="quiz")fitQ()});
@@ -293,9 +297,12 @@ function result(rec){
   const s=new Map,n=new Map;
   L.forEach((q,k)=>q.eff.forEach(e=>{s.set(e.ax,(s.get(e.ax)||0)+(ans[k]-2)*e.dir*e.w);n.set(e.ax,(n.get(e.ax)||0)+e.w)}));
   const v=new Map;s.forEach((x,a)=>v.set(a,x/(2*n.get(a))*100));
-  const tp=C.mix.filter(a=>v.has(a)),w=C.upw??.5;
+  const tp=C.mix.filter(a=>v.has(a)),w=C.upw??.5,gen=v.get(C.up);
   if(tp.length&&v.has(C.up))v.set(C.up,w*v.get(C.up)+(1-w)*tp.reduce((t,a)=>t+v.get(a),0)/tp.length);
   showRes(v,LT,false,rec?"push":"none");
+  if(rec&&C.sheet){const d={length:C.lengths[LT],secs:Math.round((Date.now()-T0)/1000)};C.axes.forEach(a=>{if(v.has(a))d[key(a)]=Math.round(v.get(a)*10)/10});
+    if(tp.length&&gen!=null)d[key(C.up)+"_general"]=Math.round(gen*10)/10;
+    try{fetch(C.sheet,{method:"POST",mode:"no-cors",keepalive:true,body:JSON.stringify(d)}).catch(()=>{})}catch(e){}}
   if(rec){track("finish-"+slug(C.lengths[LT]),"Finished "+C.lengths[LT]);track("result-"+slug($("lab").textContent||"none"),"Result: "+$("lab").textContent)}}
 function showRes(v,LT,shared,mode){
   const cx=v.get(C.across)||0,cy=v.get(C.up)||0,mid=C.labels[0][0];
@@ -307,7 +314,7 @@ function showRes(v,LT,shared,mode){
   $("lab").textContent=lab;
   const sv=x=>(x>0?"+":x<0?"\u2212":"")+Math.abs(Math.round(x));
   $("vals").textContent=`${C.across.name} (${C.across.ends[0].name} / ${C.across.ends[1].name}): ${sv(cx)}\n${C.up.name} (${C.up.ends[0].name} / ${C.up.ends[1].name}): ${sv(cy)}`;
-  $("copy").textContent="Copy link";$("card").removeAttribute("src");$("again").textContent=shared?"Take the quiz":"Take the quiz again";
+  $("saved").textContent=C.sheet&&!shared?C.sheetNote||"Your scores are saved anonymously, with no name or personal details, to help improve the quiz.":"";$("copy").textContent="Copy link";$("card").removeAttribute("src");$("again").textContent=shared?"Take the quiz":"Take the quiz again";
   const g=[],m=30,w=400,h=200,O=m+h;
   g.push(`<rect x="${m}" y="${m}" width="${h}" height="${h}" fill="#FF7575"/><rect x="${O}" y="${m}" width="${h}" height="${h}" fill="#42AAFF"/><rect x="${m}" y="${O}" width="${h}" height="${h}" fill="#9AED97"/><rect x="${O}" y="${O}" width="${h}" height="${h}" fill="#C09AEA"/>`);
   for(let k=1;k<20;k++){const p=m+k*w/20;g.push(`<line x1="${p}" y1="${m}" x2="${p}" y2="${m+w}" stroke="#fff" stroke-opacity=".7"/><line x1="${m}" y1="${p}" x2="${m+w}" y2="${p}" stroke="#fff" stroke-opacity=".7"/>`)}

@@ -36,6 +36,13 @@ site: aivaluesquiz.github.io
 # aivalues.goatcounter.com. Leave it empty to turn stats off.
 analytics: aivalues
 
+# Anonymous results sheet. Each finished quiz adds one row with the
+# length, time taken and every axis score (no answers, no names).
+# Put your Apps Script web app address here (see collector.gs).
+# Leave it empty to turn it off.
+results sheet: https://script.google.com/macros/s/AKfycbyIu4KCTldj8WPiDmnYbF7NW46y14dJQDvAMtjMENXwpmw0AdYw8nVCggb5oyiIVNFR/exec
+results sheet note: Your scores are saved anonymously, with no name or personal details, to help improve the quiz.
+
 # The text on the home page. Each intro line is one paragraph.
 intro: AIvalues is a quiz that places you on two main axes: how capable you think AI will become, and whether you're for or against it overall. Longer versions also score you on topics like jobs, art, ownership and safety.
 intro: You will be shown a series of statements. For each one, choose how much you agree or disagree. If you don't know, choose neutral.
