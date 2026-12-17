@@ -24,7 +24,7 @@ button{font-family:Montserrat,sans-serif;cursor:pointer}
 .sub{text-align:center;font-size:clamp(15px,1.8vw,19px);color:#555;margin:4px 0 26px}
 .small{display:block;margin:14px auto;padding:8px 22px;border:0;border-radius:10px;background:#333;color:#fff;font-size:clamp(15px,1.8vw,20px)}
 .small:disabled{background:#ddd;color:#888;border:2px solid #888;cursor:not-allowed}
-#q{width:70%;min-width:min(100%,560px);min-height:4.2em;margin:16px auto;padding:18px;box-sizing:border-box;background:#eee;border-radius:20px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(22px,3.4vw,40px);color:#333;line-height:1.2}
+#q{width:100%;min-height:4.2em;margin:16px auto;padding:18px;box-sizing:border-box;background:#eee;border-radius:20px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(22px,3vw,34px);color:#333;line-height:1.2}
 #quiz,#res,#err{display:none}
 body.quiz #quiz,body.res #res,body.err #err{display:block}body.quiz #home,body.res #home,body.err #home{display:none}
 .h2{text-align:left;color:#333;font:700 clamp(24px,3.6vw,40px)/1.1 Montserrat,sans-serif;margin:14px 0 8px}
@@ -61,8 +61,14 @@ body.quiz #quiz,body.res #res,body.err #err{display:block}body.quiz #home,body.r
 .bar div:first-child{border-right:2px solid #222}
 .bar div:last-child{justify-content:flex-end}
 #map{display:block;width:100%;max-width:520px;margin:12px auto;background:#fff}
+.mdesc{font-style:italic;color:#555;margin:-2px 4px 10px}
+.share{display:flex;gap:8px;max-width:700px;margin:8px auto}
+.share input{flex:1;min-width:0;font:15px Roboto,sans-serif;padding:8px 10px;border:2px solid #222;border-radius:8px;background:#fff}
+.share .small{margin:0;white-space:nowrap}
+#card{display:block;width:100%;max-width:700px;margin:12px auto;border:2px solid #222;border-radius:10px}
 #err ul{font:16px/1.4 Roboto,sans-serif;background:#fff3f3;border:2px solid #b71c1c;border-radius:10px;padding:12px 12px 12px 32px}
 #err li{margin:6px 0}
+.pickf{color:#1565c0;text-decoration:underline;cursor:pointer;font-weight:700}
 #err code{background:#eee;padding:1px 4px;border-radius:4px;word-break:break-word}
 @media(max-width:600px){body{padding:16px 10px;border-width:0 8px}.bar div{font-size:16px;padding:0 4px}}
 @media(max-height:700px){#quiz h1{font-size:clamp(28px,6vw,44px)}#quiz h2{margin:4px 0;font-size:20px}#q{min-height:3.6em;margin:8px auto;padding:10px 14px;font-size:clamp(18px,3vw,26px)}#quiz .btn{padding:7px;margin:6px auto;font-size:17px}.small{margin:8px auto}}
@@ -100,17 +106,25 @@ body.quiz #quiz,body.res #res,body.err #err{display:block}body.quiz #home,body.r
   <button class="small" id="back">Back</button>
 </div>
 <div id="res">
-  <h1>Results</h1>
+  <h1 class="title">AIvalues</h1>
+  <h1 style="margin-top:-4px">Results</h1>
   <hr>
   <p class="axn"><b>Compass: </b><span id="lab"></span></p>
   <svg viewBox="0 0 460 460" id="map"></svg>
+  <p class="axn"><b>Closest match: </b><span id="match"></span></p>
+  <p id="matchd" class="mdesc"></p>
   <div id="bars"></div>
+  <hr>
+  <p>Share your results with this link, or save the image below.</p>
+  <div class="share"><input id="link" readonly><button class="small" id="copy">Copy link</button></div>
+  <img id="card" alt="Your AIvalues results">
+  <button class="small" id="dl">Download image</button>
   <hr>
   <button class="btn" id="again">Take the quiz again</button>
 </div>
 <div id="err">
-  <h2>The quiz settings need fixing</h2>
-  <p>The site couldn't use <b>config.txt</b>. Fix these lines, save, and reload:</p>
+  <h2 id="errh">The quiz settings need fixing</h2>
+  <p id="errp">The site couldn't use <b>config.txt</b>. Fix these lines, save, and reload:</p>
   <ul id="errs"></ul>
 </div>
 <script>
@@ -134,10 +148,15 @@ function parse(text){
       const m=t.match(/^([^:|]+):\s*(.*)$/);if(!m){bad(n,t,'Settings lines look like "name: value"');return}
       const k=norm(m[1]),v=m[2].trim(),lab=k.match(/^label\s+(\d+(?:\.\d+)?)$/);
       if(k=="title")C.title=v;
+      else if(k=="site")C.site=v.replace(/^https?:\/\//,"").replace(/\/+$/,"");
+      else if(k=="analytics"){const c=v.toLowerCase().replace(/^https?:\/\//,"").replace(/\.goatcounter\.com.*$/,"").trim();
+        if(c&&!/^[a-z0-9-]+$/.test(c))bad(n,t,'The analytics code should be just your GoatCounter code, e.g. "aivalues" from aivalues.goatcounter.com');else C.gc=c}
       else if(k=="lengths")C.lengths=v.split(",").map(x=>x.trim()).filter(Boolean);
       else if(k=="recommended length")C.rec=[v,n,t];
       else if(k=="across")C.across=[v,n,t];
       else if(k=="up")C.up=[v,n,t];
+      else if(k=="up topics")C.mix=v.split(",").map(x=>x.trim()).filter(Boolean).map(x=>[x,n,t]);
+      else if(k=="up weight"){const w=parseFloat(v);if(!(w>=0&&w<=100))bad(n,t,"up weight should be a number from 0 to 100");else C.upw=w/100}
       else if(["top left","top right","bottom left","bottom right"].includes(k))C.corners[k]=v;
       else if(k=="middle")C.middle=v;
       else if(k=="order"){if(!["mixed","as written"].includes(norm(v)))bad(n,t,'Order must be "mixed" or "as written"');C.order=norm(v)}
@@ -145,6 +164,8 @@ function parse(text){
       else if(lab)C.labels.push([+lab[1],v]);
       else bad(n,t,`Unknown setting "${m[1].trim()}"`);
       return}
+    const ic=t.match(/^icon\s*:\s*(.*)$/i);
+    if(ic){if(ax)ax.icon=ic[1].trim();return}
     const ab=t.match(/^about\s*:\s*(.*)$/i);
     if(ab){if(ax)ax.about=ab[1].trim();return}
     const side=t.match(/^(left|right)\s*:\s*(.*)$/i);
@@ -156,6 +177,7 @@ function parse(text){
     raw.push({n,t,ax});
   });
   if(!C.lengths.length)bad(0,"","Add a line like  lengths: Short, Normal, Long  under [settings]");
+  if(C.axes.length<2){bad(0,"","You need at least two axes, each starting with a line like  [axis] Capability");return {C,errs}}
   const ends={};
   C.axes.forEach(a=>{[0,1].forEach(k=>{const e=a.ends[k];if(!e){bad(a.n,"[axis] "+a.name,`This axis needs a "${k?"right":"left"}:" line`);return}
     const key=norm(e.name);if(ends[key])bad(a.n,"[axis] "+a.name,`The end name "${e.name}" is also used on the ${ends[key].ax.name} axis. Every end needs its own name`);ends[key]={ax:a,dir:k?1:-1}})});
@@ -176,7 +198,7 @@ function parse(text){
   });
   const seen={};C.qs.forEach(q=>{const k=norm(q.text);if(seen[k])bad(q.n,q.text,`Same statement as line ${seen[k]}`);seen[k]=q.n});
   const axisBy=v=>{if(!v)return null;const a=C.axes.find(a=>norm(a.name)==norm(v[0]));if(!a)bad(v[1],v[2],`There's no axis called "${v[0]}"`);return a};
-  C.across=axisBy(C.across)||C.axes[0];C.up=axisBy(C.up)||C.axes[1];
+  C.across=axisBy(C.across)||C.axes[0];C.up=axisBy(C.up)||C.axes[1];C.mix=(C.mix||[]).map(axisBy).filter(a=>a&&a!=C.up&&a!=C.across);
   if(C.across&&C.across==C.up)bad(0,"","across and up must be two different axes");
   if(C.rec){const r=lens.indexOf(norm(C.rec[0]));if(r<0)bad(C.rec[1],C.rec[2],`"${C.rec[0]}" isn't one of your lengths`);C.rec=r<0?0:r}else C.rec=Math.min(1,C.lengths.length-1);
   if(!C.labels.length)C.labels=[[10,"Balanced"],[30,"Leaning {end}"],[60,"{End}"],[100,"Strongly {end}"]];
@@ -202,6 +224,10 @@ const tip=a=>a.about?` data-tip="${esc(a.name)}|${esc(a.about)}" tabindex="0"`:"
   document.addEventListener("focusin",e=>{const el=e.target.closest("[data-tip]");if(el)show(el)});
   document.addEventListener("focusout",hide);addEventListener("scroll",()=>{if(cur&&!cur.matches(":hover"))hide()},{passive:true});addEventListener("resize",hide);
 })();
+function stats(){if(!C.gc||document.querySelector("script[data-goatcounter]"))return;
+  const sc=document.createElement("script");sc.async=true;sc.src="https://gc.zgo.at/count.js";sc.dataset.goatcounter=`https://${C.gc}.goatcounter.com/count`;document.head.appendChild(sc)}
+const track=(path,title)=>{try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path,title,event:true})}catch(e){}};
+const slug=x=>String(x).toLowerCase().replace(/[^a-z0-9]+/g,"-");
 function home(){
   document.title=C.title;document.querySelectorAll(".title").forEach(e=>e.textContent=C.title);
   $("what").textContent=`What is ${C.title}?`;
@@ -215,30 +241,64 @@ function home(){
   if(C.lengths.length<2){$("more").hidden=true;return}
   $("seg").innerHTML=C.lengths.map((l,t)=>`<button data-t="${t}">${esc(l)}<small>${cnt(t)}<span class="qw"> questions</span></small></button>`).join("");
   let sel=r;
-  const pick=t=>{sel=t;$("tiles").innerHTML=all.map(a=>{const e=a.ends[1];return `<div class="tile${T[t].has(a)?"":" off"}" style="background:${e.col}"${tip(a)}>${e.icon?`<i class="mdi mdi-${esc(e.icon)}"></i>`:"<i></i>"}<b>${esc(a.name)}</b></div>`}).join("");
+  const pick=t=>{sel=t;$("tiles").innerHTML=all.map(a=>{const e=a.ends[1],ti=a.icon||e.icon;return `<div class="tile${T[t].has(a)?"":" off"}" style="background:${e.col}"${tip(a)}>${ti?`<i class="mdi mdi-${esc(ti)}"></i>`:"<i></i>"}<b>${esc(a.name)}</b></div>`}).join("");
     $("seg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.t==t));
     $("go2").textContent=`Start ${C.lengths[t]} test (${cnt(t)} questions, ${T[t].size} axes)`};
   $("seg").onclick=e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.t)};
   $("go2").onclick=()=>start(sel);
   pick(sel);$("more").hidden=false;
 }
-function start(t){L=ofLen(t);i=0;ans=[];lock=0;document.body.className="quiz";window.scrollTo(0,0);show()}
+let LT=0;
+function start(t){LT=t;track("start-"+slug(C.lengths[t]),"Started "+C.lengths[t]);L=ofLen(t);i=0;ans=[];lock=0;document.body.className="quiz";window.scrollTo(0,0);show();fitQ();try{history.pushState({q:0},"",location.pathname)}catch(e){}}
 function show(){$("num").textContent=`Question ${i+1} of ${L.length}`;$("q").textContent=L[i].text;$("back").disabled=!i}
-function pick(k){const now=Date.now();if(now-lock<250||i>=L.length)return;lock=now;ans[i]=k;i++;if(i<L.length)show();else result()}
+function fitQ(){const q=$("q");if(!L.length)return;q.style.minHeight="";let h=0;for(const s of L){q.textContent=s.text;h=Math.max(h,q.offsetHeight)}q.style.minHeight=h+"px";q.textContent=L[i].text}
+addEventListener("resize",()=>{if(document.body.className=="quiz")fitQ()});
+function pick(k){const now=Date.now();if(now-lock<250||i>=L.length)return;lock=now;ans[i]=k;i++;if(i<L.length){show();try{history.pushState({q:i},"")}catch(e){}}else result(true)}
 document.querySelectorAll("#quiz .btn").forEach(b=>b.onclick=()=>{b.blur();pick(+b.dataset.k)});
 document.addEventListener("keydown",e=>{if(document.body.className!="quiz"||e.repeat)return;const k={"1":4,"2":3,"3":2,"4":1,"5":0}[e.key];if(k!=null)pick(k);else if(e.key=="Backspace")$("back").click()});
-$("back").onclick=()=>{if(i>0){i--;lock=0;show()}};
-$("again").onclick=()=>{document.body.className="";window.scrollTo(0,0)};
+$("back").onclick=()=>{if(i>0){if(history.state&&history.state.q===i)history.back();else{i--;lock=0;show()}}};
+addEventListener("popstate",e=>{const st=e.state;$("tip")&&($("tip").hidden=true);
+  if(st&&st.q!=null&&L.length&&st.q<L.length){i=st.q;lock=0;if(document.body.className!="quiz"){document.body.className="quiz";fitQ()}show();window.scrollTo(0,0)}
+  else if(st&&st.r&&L.length&&ans.length==L.length)result(false);
+  else if(!fromLink())document.body.className=""});
+$("copy").onclick=()=>{$("link").select();navigator.clipboard&&navigator.clipboard.writeText($("link").value);$("copy").textContent="Copied"};
+$("dl").onclick=()=>{const a=document.createElement("a");a.href=$("card").src;a.download="aivalues-results.png";a.click()};
+$("again").onclick=()=>{document.body.className="";try{history.pushState(null,"",location.pathname)}catch(e){}window.scrollTo(0,0)};
 
 const ink=h=>{let x=h.slice(1);if(x.length==3)x=x.replace(/./g,c=>c+c);const n=parseInt(x,16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)<140?"#fff":"#222"};
 function lean(x,e){const m=Math.abs(x),name=e.name,lc=/^.[a-z]/.test(name)?name[0].toLowerCase()+name.slice(1):name;
   const lab=(C.labels.find(l=>m<=l[0])||C.labels[C.labels.length-1])[1];return lab.replace(/\{end\}/g,lc).replace(/\{End\}/g,name)}
-function result(){
+const MATCH=[
+ ["Accelerationist","Build it fast, build it open, let the market sort it out.",{Capability:80,Outlook:80,Regulation:70,Openness:40,Ownership:-50,Work:60}],
+ ["Responsible Builder","AI will change everything for the better, as long as it's tested and regulated.",{Capability:70,Outlook:50,Regulation:-50,Alignment:40,Openness:-20}],
+ ["Doomer","AI is coming fast and we can't control it. Slow down or stop.",{Capability:80,Outlook:-70,Regulation:-80,Alignment:-70,Openness:-50,Security:-50}],
+ ["AI Socialist","AI could free everyone from work, if the public owns it.",{Outlook:40,Ownership:80,Work:50,Regulation:-40}],
+ ["Open-Source Libertarian","AI should be free to build, share and run, with no gatekeepers.",{Openness:80,Regulation:70,Ownership:-60,Surveillance:-60,Copyright:60}],
+ ["Human-First","AI is overhyped and harmful. Protect people, jobs and art from it.",{Capability:-60,Outlook:-70,Work:-70,Copyright:-70,Creativity:-70}],
+ ["Hype Skeptic","Chatbots are clever autocomplete, and the hype will fade.",{Capability:-80,LLMs:-60,Mind:-60,Outlook:-10}],
+ ["Creative Defender","Art and creative work belong to people. Training on it is theft.",{Copyright:-80,Creativity:-80,Work:-40,"Personal use":-50}],
+ ["AI Hawk","AI is a race between nations, and we have to win it.",{Security:80,Surveillance:50,Openness:-50,Capability:60}],
+ ["Pragmatist","AI is a handy tool: useful, overhyped, and nothing to panic about.",{Capability:-40,Outlook:40,"Personal use":60,Regulation:0}],
+ ["Green Skeptic","AI isn't worth what it costs the planet.",{Environment:-80,Regulation:-40,Outlook:-30}],
+ ["Digital Rights Defender","Keep AI away from surveillance and out of the hands of a few giants.",{Surveillance:-80,Openness:50,Regulation:-30,Ownership:30}],
+ ["Transhumanist","Minds can run on silicon, and AI will be our partner, maybe our successor.",{Capability:90,Mind:80,Relationships:60,Outlook:60,LLMs:40}],
+ ["Moderate","You see both sides of most AI debates.",{}]
+];
+const key=a=>a.name.toLowerCase().replace(/[^a-z0-9]+/g,"");
+function closest(v){let best=null,bd=1e9;
+  MATCH.forEach(([n,d,vec])=>{const ks=Object.keys(vec);if(ks.length&&ks.filter(x=>C.axes.some(a=>a.name==x&&v.has(a))).length*2<ks.length)return;let s=0,k=0;C.axes.forEach(a=>{if(!v.has(a))return;const t=vec[a.name]??0,w=a.name in vec?1:.25;s+=w*(v.get(a)-t)**2;k+=w});const dd=s/k;if(dd<bd){bd=dd;best=[n,d]}});return best}
+function result(rec){
   const s=new Map,n=new Map;
   L.forEach((q,k)=>q.eff.forEach(e=>{s.set(e.ax,(s.get(e.ax)||0)+(ans[k]-2)*e.dir*e.w);n.set(e.ax,(n.get(e.ax)||0)+e.w)}));
   const v=new Map;s.forEach((x,a)=>v.set(a,x/(2*n.get(a))*100));
+  const tp=C.mix.filter(a=>v.has(a)),w=C.upw??.5;
+  if(tp.length&&v.has(C.up))v.set(C.up,w*v.get(C.up)+(1-w)*tp.reduce((t,a)=>t+v.get(a),0)/tp.length);
+  showRes(v,LT,false,rec?"push":"none");
+  if(rec){track("finish-"+slug(C.lengths[LT]),"Finished "+C.lengths[LT]);track("result-"+slug($("lab").textContent||"none"),"Result: "+$("lab").textContent)}}
+function showRes(v,LT,shared,mode){
   const cx=v.get(C.across)||0,cy=v.get(C.up)||0,mid=C.labels[0][0];
   $("lab").textContent=Math.abs(cx)<mid&&Math.abs(cy)<mid?C.middle:C.corners[(cy>=0?"top":"bottom")+" "+(cx>=0?"right":"left")]||"";
+  $("copy").textContent="Copy link";$("card").removeAttribute("src");$("again").textContent=shared?"Take the quiz":"Take the quiz again";
   const g=[],m=30,w=400,h=200,O=m+h;
   g.push(`<rect x="${m}" y="${m}" width="${h}" height="${h}" fill="#FF7575"/><rect x="${O}" y="${m}" width="${h}" height="${h}" fill="#42AAFF"/><rect x="${m}" y="${O}" width="${h}" height="${h}" fill="#9AED97"/><rect x="${O}" y="${O}" width="${h}" height="${h}" fill="#C09AEA"/>`);
   for(let k=1;k<20;k++){const p=m+k*w/20;g.push(`<line x1="${p}" y1="${m}" x2="${p}" y2="${m+w}" stroke="#fff" stroke-opacity=".7"/><line x1="${m}" y1="${p}" x2="${m+w}" y2="${p}" stroke="#fff" stroke-opacity=".7"/>`)}
@@ -248,17 +308,64 @@ function result(){
   g.push(`<circle cx="${O+cx/100*h}" cy="${O-cy/100*h}" r="8" fill="#e00" stroke="#000" stroke-width="1.5"/>`);
   $("map").innerHTML=g.join("");
   const thr=innerWidth<600?30:14,box=(e,a)=>`<div class="ico" style="background:${e.col}"${tip(a)}>${icon(e)}<span${e.name.length>10?' class="lg"':""}>${esc(e.name)}</span></div>`;
-  $("bars").innerHTML=C.axes.filter(a=>v.has(a)).map(a=>{const x=v.get(a),r=(x+100)/2,l=100-r,[e0,e1]=a.ends;
+  $("bars").innerHTML=C.axes.filter(a=>v.has(a)&&a!=C.across&&a!=C.up).map(a=>{const x=v.get(a),r=(x+100)/2,l=100-r,[e0,e1]=a.ends;
     return `<p class="axn"><b>${esc(a.name)} Axis: </b><span>${esc(lean(x,x<0?e0:e1))}</span></p><div class="axis">${box(e0,a)}<div class="bar"><div style="width:${l}%;background:${e0.col};color:${ink(e0.col)}">${l>=thr?l.toFixed(1)+"%":""}</div><div style="width:${r}%;background:${e1.col};color:${ink(e1.col)}">${r>=thr?r.toFixed(1)+"%":""}</div></div>${box(e1,a)}</div>`}).join("");
+  const lab=$("lab").textContent,few=[...v.keys()].filter(a=>a!=C.across&&a!=C.up).length<3,qm=MATCH.find(m=>m[0]==lab);
+  const [mn,md]=few?[lab,qm?qm[1]:lab==C.middle?"You see both sides of most AI debates.":lab=="Skeptic"?"AI is overhyped, and its harms are real.":""]:closest(v);$("match").textContent=mn;$("matchd").textContent=md;
+  const q="?"+C.axes.filter(a=>v.has(a)).map(a=>key(a)+"="+Math.round(v.get(a))).join("&");
+  const url=(C.site?"https://"+C.site+"/":location.href.split(/[?#]/)[0])+q;$("link").value=url;try{if(mode=="push")history.pushState({r:1},"",q)}catch(e){}
+  card(v,mn,C.site||location.host||"",LT).then(d=>$("card").src=d);
   document.body.className="res";window.scrollTo(0,0);
 }
+async function card(v,mn,url,LT){
+  try{await Promise.all(["700 80px Montserrat","300 50px Montserrat","400 50px Montserrat","48px \"Material Design Icons\""].map(f=>document.fonts.load(f)))}catch(e){}
+  const glyph=n=>{const i=document.createElement("i");i.className="mdi mdi-"+n;i.style.cssText="position:absolute;left:-999px";document.body.appendChild(i);const c=getComputedStyle(i,"::before").content;i.remove();return c&&c!="none"?c.replace(/^["']|["']$/g,""):""};
+  const fit=(t,max,px,wt)=>{let s=px;g.font=`${wt} ${s}px Montserrat, sans-serif`;while(s>12&&g.measureText(t).width>max){s--;g.font=`${wt} ${s}px Montserrat, sans-serif`}};
+  // same layout as the 8values share image: 800 wide, title + result top left,
+  // site + edition top right, then one bar per axis with icon tiles at both ends
+  const ax=C.axes.filter(a=>v.has(a)),W=800,P=118,B0=178,H=B0+(ax.length-1)*P+106,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  g.fillStyle="#eee";g.fillRect(0,0,W,H);g.fillStyle="#222";
+  g.textAlign="left";g.font="700 80px Montserrat, sans-serif";g.fillText(C.title,24,92);const tw=g.measureText(C.title).width;
+  fit(mn,W-48,56,300);g.fillText(mn,24,146);
+  g.textAlign="right";fit(url,W-tw-72,30,300);g.fillText(url,W-24,52);g.font="300 30px Montserrat, sans-serif";g.fillText(C.lengths[LT]+" Edition",W-24,88);
+  const T=97,X=26,bx=X+T-6,bw=W-2*bx;
+  const tile=(e,x,b)=>{const ty=b-6;g.fillStyle="#222";g.beginPath();g.roundRect(x,ty,T,T+2,8);g.fill();g.fillStyle=e.col;g.fillRect(x+6,ty+6,T-12,T-34);
+    g.fillStyle="#fff";g.textAlign="center";fit(e.name.toUpperCase(),T-10,16,700);if(g.measureText(e.name.toUpperCase()).width>T-10){let z=12;while(z>7&&(g.font=`700 ${z}px Montserrat, sans-serif`,g.measureText(e.name.toUpperCase()).width>T-10))z--};g.fillText(e.name.toUpperCase(),x+T/2,ty+T-8);
+    const gl=e.icon&&glyph(e.icon);if(gl){g.fillStyle="#222";g.font='62px "Material Design Icons"';g.textBaseline="middle";g.fillText(gl,x+T/2,ty+6+(T-34)/2+3);g.textBaseline="alphabetic"}};
+  ax.forEach((a,k)=>{const b=B0+k*P,x=v.get(a),r=(x+100)/2,l=100-r,[e0,e1]=a.ends,lw=bw*l/100;
+    g.fillStyle="#222";g.textAlign="center";fit(`${a.name} Axis: ${lean(x,x<0?e0:e1)}`,bw,34,300);g.fillText(`${a.name} Axis: ${lean(x,x<0?e0:e1)}`,W/2,b);
+    const by=b+6,bh=76;g.fillStyle="#222";g.fillRect(bx,by,bw,bh);
+    g.fillStyle=e0.col;g.fillRect(bx,by+6,lw,bh-12);g.fillStyle=e1.col;g.fillRect(bx+lw,by+6,bw-lw,bh-12);g.fillStyle="#222";g.fillRect(bx+lw-3,by+6,6,bh-12);
+    g.font="400 50px Montserrat, sans-serif";g.textBaseline="middle";
+    if(lw>170){g.fillStyle=ink(e0.col);g.textAlign="left";g.fillText(l.toFixed(1)+"%",bx+22,by+bh/2+3)}
+    if(bw-lw>170){g.fillStyle=ink(e1.col);g.textAlign="right";g.fillText(r.toFixed(1)+"%",bx+bw-22,by+bh/2+3)}
+    g.textBaseline="alphabetic";tile(e0,X,b);tile(e1,W-X-T,b)});
+  return c.toDataURL("image/png")}
 
-fetch("config.txt",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("config.txt not found");return r.text()}).then(text=>{
+
+function load(text){
   const out=parse(text);C=out.C;
   if(out.errs.length){const grp=new Map;out.errs.forEach(e=>{const k=e.msg.replace(/^"[^"]*"/,"").length&&/isn't the end|isn't one of your lengths/.test(e.msg)?e.msg:e.msg+"\u0000"+e.n;if(!grp.has(k))grp.set(k,{...e,ns:[]});grp.get(k).ns.push(e.n)});
     $("errs").innerHTML=[...grp.values()].slice(0,30).map(e=>{const ns=e.ns.filter(Boolean),many=ns.length>1;return `<li>${ns.length?`<b>Line${many?"s":""} ${ns.length>6?ns.slice(0,6).join(", ")+` and ${ns.length-6} more`:ns.join(", ")}:</b> `:""}${esc(e.msg)}${e.line&&!many?`<br><code>${esc(e.line)}</code>`:""}</li>`}).join("");document.body.className="err";return}
-  home();
-}).catch(e=>{$("errs").innerHTML=`<li>${esc(e.message)}. Put config.txt in the same folder as this page.</li>`;document.body.className="err"});
+  home();stats();
+  fromLink();
+}
+function fromLink(){
+  const P=new URLSearchParams(location.search),v=new Map;C.axes.forEach(a=>{const x=P.get(key(a));if(x!=null&&x!==""&&isFinite(x))v.set(a,Math.max(-100,Math.min(100,+x)))});
+  if(!v.has(C.across)||!v.has(C.up))return false;
+  showRes(v,Math.max(0,C.lengths.findIndex((l,k)=>C.axes.filter(a=>v.has(a)).every(a=>ofLen(k).some(q=>q.eff.some(e=>e.ax==a))))),!(history.state&&history.state.r),"none");return true}
+function pickLocal(){
+  $("errh").textContent="One more step";$("errp").hidden=true;
+  $("errs").innerHTML=`<li>You've opened this page straight from your computer, and browsers won't let a page read other files on its own. <b>Drag config.txt onto this page</b>, or <label class="pickf">choose config.txt<input type="file" accept=".txt,text/plain" id="cfgfile" hidden></label>. Online (e.g. on GitHub Pages) it loads by itself.</li>`;
+  document.body.className="err";
+  const read=f=>f&&f.text().then(t=>{$("errs").innerHTML="";$("errh").textContent="The quiz settings need fixing";$("errp").hidden=false;document.body.className="";load(t)});
+  $("cfgfile").onchange=e=>read(e.target.files[0]);
+  addEventListener("dragover",e=>e.preventDefault());
+  addEventListener("drop",e=>{e.preventDefault();read(e.dataTransfer.files[0])});
+}
+fetch("config.txt",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("config.txt not found");return r.text()}).then(load).catch(e=>{
+  if(location.protocol=="file:")return pickLocal();
+  $("errs").innerHTML=`<li>${esc(e.message)}. Put config.txt in the same folder as this page.</li>`;document.body.className="err"});
 }
 </script>
 </body>
