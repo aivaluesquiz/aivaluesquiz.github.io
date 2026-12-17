@@ -50,6 +50,7 @@ body.quiz #quiz,body.res #res,body.err #err{display:block}body.quiz #home,body.r
 .go2{margin-top:14px}
 @media(max-width:600px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{border-width:3px;border-radius:8px}.seg button{font-size:12px}}
 .axn{font-size:clamp(20px,2.6vw,28px);margin:28px 4px 6px}
+#vals{white-space:pre-line;font-size:clamp(15px,1.8vw,18px);margin:4px 4px 10px;color:#444}
 .axn b{font-weight:700}.axn span{font-weight:400}
 .axis{display:flex;align-items:stretch}
 .ico{flex:none;width:clamp(64px,9vw,100px);height:clamp(64px,9vw,100px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border:4px solid #222;border-radius:8px;overflow:hidden;box-sizing:border-box}
@@ -110,6 +111,7 @@ body.quiz #quiz,body.res #res,body.err #err{display:block}body.quiz #home,body.r
   <h1 style="margin-top:-4px">Results</h1>
   <hr>
   <p class="axn"><b>Compass: </b><span id="lab"></span></p>
+  <p id="vals"></p>
   <svg viewBox="0 0 460 460" id="map"></svg>
   <p class="axn"><b>Closest match: </b><span id="match"></span></p>
   <p id="matchd" class="mdesc"></p>
@@ -135,15 +137,16 @@ const norm=t=>t.trim().toLowerCase().replace(/\s+/g," ");
 
 /* ---------- read config.txt ---------- */
 function parse(text){
-  const C={title:"AIvalues",lengths:[],rec:null,across:null,up:null,corners:{},middle:"Centrist",labels:[],order:"mixed",intro:[],axes:[],qs:[]},errs=[];
+  const C={title:"AIvalues",lengths:[],rec:null,across:null,up:null,corners:{},ctext:{},matches:[],middle:"Centrist",labels:[],order:"mixed",intro:[],axes:[],qs:[]},errs=[];
   const bad=(n,line,msg)=>errs.push({n,line,msg});
-  let sec=null,ax=null;const raw=[];
+  let sec=null,ax=null;const raw=[],mraw=[];
   text.split(/\r?\n/).forEach((line,i)=>{
     const n=i+1,t=line.trim();if(!t||t.startsWith("#"))return;
-    const h=t.match(/^\[\s*(settings|axis)\s*\]\s*(.*)$/i);
+    const h=t.match(/^\[\s*(settings|axis|matches)\s*\]\s*(.*)$/i);
     if(h){sec=h[1].toLowerCase();if(sec=="axis"){if(!h[2]){bad(n,t,"Give the axis a name after [axis], e.g. [axis] Capability");ax=null;return}
       ax={name:h[2].trim(),ends:[],n};C.axes.push(ax)}return}
     if(!sec){bad(n,t,"This line is above the first [settings] or [axis] heading");return}
+    if(sec=="matches"){mraw.push({n,t});return}
     if(sec=="settings"){
       const m=t.match(/^([^:|]+):\s*(.*)$/);if(!m){bad(n,t,'Settings lines look like "name: value"');return}
       const k=norm(m[1]),v=m[2].trim(),lab=k.match(/^label\s+(\d+(?:\.\d+)?)$/);
@@ -158,6 +161,7 @@ function parse(text){
       else if(k=="up topics")C.mix=v.split(",").map(x=>x.trim()).filter(Boolean).map(x=>[x,n,t]);
       else if(k=="up weight"){const w=parseFloat(v);if(!(w>=0&&w<=100))bad(n,t,"up weight should be a number from 0 to 100");else C.upw=w/100}
       else if(["top left","top right","bottom left","bottom right"].includes(k))C.corners[k]=v;
+      else if(["top left text","top right text","bottom left text","bottom right text","middle text"].includes(k))C.ctext[k.replace(" text","")]=v;
       else if(k=="middle")C.middle=v;
       else if(k=="order"){if(!["mixed","as written"].includes(norm(v)))bad(n,t,'Order must be "mixed" or "as written"');C.order=norm(v)}
       else if(k=="intro")C.intro.push(v);
@@ -197,6 +201,15 @@ function parse(text){
     if(ok&&eff.length)C.qs.push({len:L,eff,text,n});
   });
   const seen={};C.qs.forEach(q=>{const k=norm(q.text);if(seen[k])bad(q.n,q.text,`Same statement as line ${seen[k]}`);seen[k]=q.n});
+  mraw.forEach(({n,t})=>{const p=t.split("|").map(x=>x.trim());
+    if(p.length<4){bad(n,t,"A match needs four parts:  name | across, up | signature axes (or -) | description");return}
+    const home=p[1].split(",").map(x=>+x.trim());if(home.length!=2||home.some(x=>!isFinite(x)||x<-100||x>100)){bad(n,t,'The second part is the match\'s spot on the compass: two numbers from -100 to 100, e.g.  80, 70');return}
+    const sig={};let ok=true;
+    if(p[2]!="-"&&p[2]!="")p[2].split(",").forEach(part=>{const m=part.trim().match(/^(.*?)\s+(-?\d+(?:\.\d+)?)$/);
+      if(!m){ok=false;bad(n,t,`"${part.trim()}" should be an axis name and a number, e.g.  Regulation 70`);return}
+      const a=C.axes.find(a=>norm(a.name)==norm(m[1]));if(!a){ok=false;bad(n,t,`There's no axis called "${m[1].trim()}".${close(norm(m[1]),C.axes.map(a=>norm(a.name)),k=>C.axes.find(a=>norm(a.name)==k).name)}`);return}
+      sig[a.name]=+m[2]});
+    if(ok)C.matches.push([p[0],t.split("|").slice(3).join("|").trim(),home[0],home[1],sig])});
   const axisBy=v=>{if(!v)return null;const a=C.axes.find(a=>norm(a.name)==norm(v[0]));if(!a)bad(v[1],v[2],`There's no axis called "${v[0]}"`);return a};
   C.across=axisBy(C.across)||C.axes[0];C.up=axisBy(C.up)||C.axes[1];C.mix=(C.mix||[]).map(axisBy).filter(a=>a&&a!=C.up&&a!=C.across);
   if(C.across&&C.across==C.up)bad(0,"","across and up must be two different axes");
@@ -268,34 +281,11 @@ $("again").onclick=()=>{document.body.className="";try{history.pushState(null,""
 const ink=h=>{let x=h.slice(1);if(x.length==3)x=x.replace(/./g,c=>c+c);const n=parseInt(x,16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)<140?"#fff":"#222"};
 function lean(x,e){const m=Math.abs(x),name=e.name,lc=/^.[a-z]/.test(name)?name[0].toLowerCase()+name.slice(1):name;
   const lab=(C.labels.find(l=>m<=l[0])||C.labels[C.labels.length-1])[1];return lab.replace(/\{end\}/g,lc).replace(/\{End\}/g,name)}
-// Closest matches. Each: name, description, home on the compass (across, up), and signature axes.
-// A match only comes up if the quiz asked every signature axis, so its description never claims
-// a view the quiz didn't ask about. With no extra axes asked (Short), you get your quadrant.
-const MATCH=[
- ["Accelerationist", "AI will change everything for the better, so build it as fast as possible.", 80, 70, {"Regulation": 70, "Work": 60}],
- ["Responsible Builder", "AI will change everything for the better, as long as it's properly regulated.", 60, 40, {"Regulation": -50}],
- ["Doomer", "AI is coming fast and it's dangerous. Slow it down.", 80, -60, {"Regulation": -80}],
- ["Pragmatist", "AI is a handy tool: useful, overhyped, and nothing to panic about.", -40, 40, {}],
- ["Hype Skeptic", "AI is far less capable than the hype says.", -80, 0, {}],
- ["Human-First", "AI is overhyped and harmful. Protect people, jobs and art from it.", -40, -70, {"Work": -70, "Copyright": -60, "Creativity": -60}],
- ["Creative Defender", "Art belongs to people. Training AI on it is theft.", -20, -40, {"Copyright": -80, "Creativity": -80}],
- ["Green Skeptic", "AI isn't worth what it costs the planet.", 20, -40, {"Environment": -80}],
- ["AI Socialist", "Let AI do the work, as long as the public owns it.", 40, 20, {"Ownership": 80, "Work": 50}],
- ["Open-Source Libertarian", "AI should be free to build, share and run, with no gatekeepers.", 20, 50, {"Openness": 80, "Regulation": 60}],
- ["AI Hawk", "AI is a race between nations, and we have to win it.", 70, 10, {"Security": 80}],
- ["Transhumanist", "Minds can run on silicon, and AI will be our partner.", 95, 55, {"Mind": 80}],
- ["Digital Rights Defender", "Keep AI out of surveillance and out of the hands of a few giants.", -10, -20, {"Surveillance": -80, "Openness": 40}],
- ["Everyday User", "AI is part of your daily life, and you're glad it is.", 0, 60, {"Personal use": 80}],
- ["Job Protector", "AI will take jobs, and workers need protecting from it.", 50, -40, {"Work": -80}],
- ["Cautious", "AI worries you more than it excites you.", 0, -50, {}],
- ["Moderate", "You see both sides of most AI debates.", 0, 0, {}]
-];
-const QUAD={"Accelerationist": "AI will change the world, and that's a good thing.", "Doomer": "AI will change the world, and that's a bad thing.", "Pragmatist": "AI is a useful tool, but the hype is overblown.", "Skeptic": "AI is overhyped, and what it does do is mostly harmful.", "Centrist": "You're in two minds about what AI can do and whether it's good."};
 const key=a=>a.name.toLowerCase().replace(/[^a-z0-9]+/g,"");
 function closest(v){const S=0.8,O=0.25,byName=n=>C.axes.find(a=>a.name==n);let best=null,bd=1e9;
   // matching uses the plain pro/anti statements: the topic axes already count on their own below
   const tp=C.mix.filter(a=>v.has(a)),w=C.upw??.5,up=tp.length&&w>0?Math.max(-100,Math.min(100,(v.get(C.up)-(1-w)*tp.reduce((t,a)=>t+v.get(a),0)/tp.length)/w)):v.get(C.up);
-  MATCH.forEach(([n,d,cx,cy,sig])=>{const sa=Object.keys(sig).map(byName);if(sa.some(a=>!a||!v.has(a)))return;
+  C.matches.forEach(([n,d,cx,cy,sig])=>{const sa=Object.keys(sig).map(byName);if(sa.some(a=>!a||!v.has(a)))return;
     let s=(v.get(C.across)-cx*S)**2+(up-cy*S)**2,wt=2;
     v.forEach((x,a)=>{if(a==C.across||a==C.up)return;const k=a.name in sig?1.5:O;s+=k*(x-(sig[a.name]||0)*S)**2;wt+=k});
     if(s/wt<bd){bd=s/wt;best=[n,d]}});return best}
@@ -309,7 +299,14 @@ function result(rec){
   if(rec){track("finish-"+slug(C.lengths[LT]),"Finished "+C.lengths[LT]);track("result-"+slug($("lab").textContent||"none"),"Result: "+$("lab").textContent)}}
 function showRes(v,LT,shared,mode){
   const cx=v.get(C.across)||0,cy=v.get(C.up)||0,mid=C.labels[0][0];
-  $("lab").textContent=Math.abs(cx)<mid&&Math.abs(cy)<mid?C.middle:C.corners[(cy>=0?"top":"bottom")+" "+(cx>=0?"right":"left")]||"";
+  const rx=Math.round(cx),ry=Math.round(cy),Q=(a,b)=>C.corners[a+" "+b]||"";let qk;
+  if(Math.abs(cx)<mid&&Math.abs(cy)<mid)qk="middle";
+  else if(rx==0)qk=(cy>0?"top":"bottom")+" line";else if(ry==0)qk=(cx>0?"right":"left")+" line";
+  else qk=(cy>0?"top":"bottom")+" "+(cx>0?"right":"left");
+  const lab=qk=="middle"?C.middle:qk.endsWith("line")?(qk.startsWith("top")||qk.startsWith("bottom")?Q(qk.split(" ")[0],"left")+" / "+Q(qk.split(" ")[0],"right"):Q("top",qk.split(" ")[0])+" / "+Q("bottom",qk.split(" ")[0])):Q(...qk.split(" "));
+  $("lab").textContent=lab;
+  const sv=x=>(x>0?"+":x<0?"\u2212":"")+Math.abs(Math.round(x));
+  $("vals").textContent=`${C.across.name} (${C.across.ends[0].name} / ${C.across.ends[1].name}): ${sv(cx)}\n${C.up.name} (${C.up.ends[0].name} / ${C.up.ends[1].name}): ${sv(cy)}`;
   $("copy").textContent="Copy link";$("card").removeAttribute("src");$("again").textContent=shared?"Take the quiz":"Take the quiz again";
   const g=[],m=30,w=400,h=200,O=m+h;
   g.push(`<rect x="${m}" y="${m}" width="${h}" height="${h}" fill="#FF7575"/><rect x="${O}" y="${m}" width="${h}" height="${h}" fill="#42AAFF"/><rect x="${m}" y="${O}" width="${h}" height="${h}" fill="#9AED97"/><rect x="${O}" y="${O}" width="${h}" height="${h}" fill="#C09AEA"/>`);
@@ -322,8 +319,8 @@ function showRes(v,LT,shared,mode){
   const thr=innerWidth<600?30:14,box=(e,a)=>`<div class="ico" style="background:${e.col}"${tip(a)}>${icon(e)}<span${e.name.length>10?' class="lg"':""}>${esc(e.name)}</span></div>`;
   $("bars").innerHTML=C.axes.filter(a=>v.has(a)&&a!=C.across&&a!=C.up).map(a=>{const x=v.get(a),r=(x+100)/2,l=100-r,[e0,e1]=a.ends;
     return `<p class="axn"><b>${esc(a.name)} Axis: </b><span>${esc(lean(x,x<0?e0:e1))}</span></p><div class="axis">${box(e0,a)}<div class="bar"><div style="width:${l}%;background:${e0.col};color:${ink(e0.col)}">${l>=thr?l.toFixed(1)+"%":""}</div><div style="width:${r}%;background:${e1.col};color:${ink(e1.col)}">${r>=thr?r.toFixed(1)+"%":""}</div></div>${box(e1,a)}</div>`}).join("");
-  const lab=$("lab").textContent,few=![...v.keys()].some(a=>a!=C.across&&a!=C.up);
-  const [mn,md]=few?[lab,QUAD[lab]||""]:closest(v);$("match").textContent=mn;$("matchd").textContent=md;
+  const few=![...v.keys()].some(a=>a!=C.across&&a!=C.up);
+  const [mn,md]=few||!C.matches.length?[lab,qk.endsWith("line")?"You sit right on the line between two quadrants.":C.ctext[qk]||""]:closest(v)||[lab,""];$("match").textContent=mn;$("matchd").textContent=md;
   const q="?"+C.axes.filter(a=>v.has(a)).map(a=>key(a)+"="+Math.round(v.get(a))).join("&");
   const url=(C.site?"https://"+C.site+"/":location.href.split(/[?#]/)[0])+q;$("link").value=url;try{if(mode=="push")history.pushState({r:1},"",q)}catch(e){}
   card(v,mn,C.site||location.host||"",LT).then(d=>$("card").src=d);
@@ -363,7 +360,7 @@ function load(text){
   fromLink();
 }
 function fromLink(){
-  const P=new URLSearchParams(location.search),v=new Map;C.axes.forEach(a=>{const x=P.get(key(a));if(x!=null&&x!==""&&isFinite(x))v.set(a,Math.max(-100,Math.min(100,+x)))});
+  const P=new URLSearchParams(location.search),v=new Map;C.axes.forEach(a=>{const x=P.get(key(a))??(a==C.up?P.get("outlook"):null);if(x!=null&&x!==""&&isFinite(x))v.set(a,Math.max(-100,Math.min(100,+x)))});
   if(!v.has(C.across)||!v.has(C.up))return false;
   showRes(v,Math.max(0,C.lengths.findIndex((l,k)=>C.axes.filter(a=>v.has(a)).every(a=>ofLen(k).some(q=>q.eff.some(e=>e.ax==a))))),!(history.state&&history.state.r),"none");return true}
 function pickLocal(){

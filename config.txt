@@ -34,17 +34,17 @@ site: aivaluesquiz.github.io
 # Visitor stats (free, from goatcounter.com). Put your GoatCounter
 # code here, e.g. "aivalues" if your dashboard is
 # aivalues.goatcounter.com. Leave it empty to turn stats off.
-analytics:
+analytics: aivalues
 
 # The text on the home page. Each intro line is one paragraph.
-intro: AIvalues is a quiz that places you on two main axes: how capable you think AI will become, and whether you think it will do more good or harm. Longer versions also score you on topics like jobs, art, ownership and safety.
+intro: AIvalues is a quiz that places you on two main axes: how capable you think AI will become, and whether you're for or against it overall. Longer versions also score you on topics like jobs, art, ownership and safety.
 intro: You will be shown a series of statements. For each one, choose how much you agree or disagree. If you don't know, choose neutral.
 lengths: Short, Normal, Long, Extra long
 recommended length: Normal
 
 # The two axes that make up the compass grid. Use axis names.
 across: Capability
-up: Outlook
+up: AI stance
 
 # The up-down position also counts these topic axes (only the ones
 # the chosen length asks about). Their right-hand end must be the
@@ -52,7 +52,7 @@ up: Outlook
 # in %; the rest is the average of the topics. Short has no topics,
 # so there it is the up axis alone.
 up topics: Regulation, Copyright, Work, Environment, Creativity, Alignment, Information, Personal use, Education, Relationships
-up weight: 33
+up weight: 60
 
 # Names for the four corners of the grid, and for the middle.
 top left: Pragmatist
@@ -60,6 +60,15 @@ top right: Accelerationist
 bottom left: Skeptic
 bottom right: Doomer
 middle: Centrist
+
+# The text shown under each result on Short (and when there are no
+# matches below). A result exactly on a line between two corners
+# shows both names and says so.
+top left text: AI is a useful tool, but the hype is overblown.
+top right text: AI will change the world, and that's a good thing.
+bottom left text: AI is overhyped, and what it does do is mostly harmful.
+bottom right text: AI will change the world, and that's a bad thing.
+middle text: You're in two minds about what AI can do and whether it's good.
 
 # What a result says depending on how far (0 to 100) someone is
 # from the centre of an axis. {end} is replaced with the end name.
@@ -118,25 +127,25 @@ Long       | Limited        | AI will never be much use in the physical world.
 Extra long | Transformative | AI will leave millions of people permanently out of work.
 Extra long | Limited        | AI will create as many jobs as it destroys.
 
-[axis] Outlook
-about: Whether you think AI will be good or bad for ordinary people, whatever it ends up being able to do.
+[axis] AI stance
+about: Whether you're for or against AI overall, whatever it ends up being able to do.
 left:  Anti-AI | skull | #f44336
 right: Pro-AI | hand-heart | #4caf50
 
 Short      | Pro-AI | AI will make most people more productive.
-Short      | Anti-AI | AI is already making people worse at thinking for themselves.
+Short      | Anti-AI | AI is making people worse at thinking for themselves, more than it helps them think.
 Short      | Pro-AI | On balance, AI will make ordinary people's lives better.
-Short      | Anti-AI | The people building AI don't have our interests at heart.
+Short      | Anti-AI | Most of what AI is used for today does more harm than good.
 Short      | Pro-AI | Ordinary people will gain more from AI than big companies will.
-Short      | Anti-AI | AI will widen the gap between rich and poor.
+Short      | Anti-AI | AI will make life worse for the poor.
 Short      | Pro-AI | AI will give people more free time.
-Short      | Anti-AI | AI will make scams and crime easier and more common.
+Short      | Anti-AI | AI will make scams easier, more than it will help prevent them.
 Short      | Pro-AI | Future generations will be glad AI was invented.
 Short      | Anti-AI | The world would be better off if advanced AI had never been invented.
 Normal     | Pro-AI | The benefits of AI in medicine outweigh its risks.
 Normal     | Anti-AI | AI will mostly be used to manipulate and watch people.
 Long       | Pro-AI | AI will help people live longer, healthier lives.
-Long       | Anti-AI | AI will make most people's work less meaningful.
+Long       | Anti-AI | AI will make most people's jobs worse.
 Extra long | Pro-AI | AI will help cure diseases that have been untreatable for centuries.
 Extra long | Anti-AI | Most people will end up worse off because of AI.
 
@@ -385,3 +394,36 @@ Extra long | Unhealthy | AI companions will make people lonelier.
 Extra long | Fine      | Falling in love with an AI can be real love.
 Extra long | Unhealthy | Treating an AI as a friend is unhealthy.
 Extra long | Fine      | An AI friend is better than no friend at all.
+
+
+# ==========================================================
+#  CLOSEST MATCHES (shown on the results page on longer lengths)
+# ==========================================================
+#  name | across, up | signature axes | description
+#  - across, up: where this match sits on the compass (-100 to 100).
+#  - signature axes: the axes that define it, each with where it
+#    sits (-100 = left end, 100 = right end). A match is only
+#    offered if the quiz asked about all of its signature axes.
+#    Use - for none.
+#  The person gets the match nearest to all their answers.
+# ==========================================================
+
+[matches]
+
+Accelerationist         | 80, 70   | Regulation 70, Work 60 | AI will change everything for the better, so build it as fast as possible.
+Responsible Builder     | 60, 40   | Regulation -50 | AI will change everything for the better, as long as it's properly regulated.
+Doomer                  | 80, -60  | Regulation -80 | AI is coming fast and it's dangerous. Slow it down.
+Pragmatist              | -40, 40  | - | AI is a handy tool: useful, overhyped, and nothing to panic about.
+Hype Skeptic            | -80, 0   | - | AI is far less capable than the hype says.
+Human-First             | -40, -70 | Work -70, Copyright -60, Creativity -60 | AI is overhyped and harmful. Protect people, jobs and art from it.
+Creative Defender       | -20, -40 | Copyright -80, Creativity -80 | Art belongs to people. Training AI on it is theft.
+Green Skeptic           | 20, -40  | Environment -80 | AI isn't worth what it costs the planet.
+AI Socialist            | 40, 20   | Ownership 80, Work 50 | Let AI do the work, as long as the public owns it.
+Open-Source Libertarian | 20, 50   | Openness 80, Regulation 60 | AI should be free to build, share and run, with no gatekeepers.
+AI Hawk                 | 70, 10   | Security 80 | AI is a race between nations, and we have to win it.
+Transhumanist           | 95, 55   | Mind 80 | Minds can run on silicon, and AI will be our partner.
+Digital Rights Defender | -10, -20 | Surveillance -80, Openness 40 | Keep AI out of surveillance and out of the hands of a few giants.
+Everyday User           | 0, 60    | Personal use 80 | AI is part of your daily life, and you're glad it is.
+Job Protector           | 50, -40  | Work -80 | AI will take jobs, and workers need protecting from it.
+Cautious                | 0, -50   | - | AI worries you more than it excites you.
+Moderate                | 0, 0     | - | You see both sides of most AI debates.
