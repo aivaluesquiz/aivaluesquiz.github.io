@@ -275,13 +275,13 @@ function home(){
 }
 let LT=0;
 function start(t){LT=t;T0=Date.now();track("start-"+slug(C.lengths[t]),"Started "+C.lengths[t]);L=C.order=="shuffled"?shuffled(C.qs.filter(q=>q.len<=t)):ofLen(t);i=0;ans=[];lock=0;document.body.className="quiz";window.scrollTo(0,0);show();fitQ();try{history.pushState({q:0},"",location.pathname)}catch(e){}}
-function show(){$("num").textContent=`Question ${i+1} of ${L.length}`;$("q").textContent=L[i].text;$("back").disabled=!i}
+function show(){$("num").textContent=`Question ${i+1} of ${L.length}`;$("q").textContent=L[i].text;$("back").disabled=false}
 function fitQ(){const q=$("q");if(!L.length)return;q.style.minHeight="";let h=0;for(const s of L){q.textContent=s.text;h=Math.max(h,q.offsetHeight)}q.style.minHeight=h+"px";q.textContent=L[i].text}
 addEventListener("resize",()=>{if(document.body.className=="quiz")fitQ()});
 function pick(k){const now=Date.now();if(now-lock<250||i>=L.length)return;lock=now;ans[i]=k;i++;if(i<L.length){show();try{history.pushState({q:i},"")}catch(e){}}else result(true)}
 document.querySelectorAll("#quiz .btn").forEach(b=>b.onclick=()=>{b.blur();pick(+b.dataset.k)});
 document.addEventListener("keydown",e=>{if(document.body.className!="quiz"||e.repeat)return;const k={"1":4,"2":3,"3":2,"4":1,"5":0}[e.key];if(k!=null)pick(k);else if(e.key=="Backspace")$("back").click()});
-$("back").onclick=()=>{if(i>0){if(history.state&&history.state.q===i)history.back();else{i--;lock=0;show()}}};
+$("back").onclick=()=>{if(history.state&&history.state.q===i)history.back();else if(i>0){i--;lock=0;show()}else{document.body.className="";try{history.pushState(null,"",location.pathname)}catch(e){}window.scrollTo(0,0)}};
 addEventListener("popstate",e=>{const st=e.state;$("tip")&&($("tip").hidden=true);
   if(st&&st.q!=null&&L.length&&st.q<L.length){i=st.q;lock=0;if(document.body.className!="quiz"){document.body.className="quiz";fitQ()}show();window.scrollTo(0,0)}
   else if(st&&st.r&&L.length&&ans.length==L.length)result(false);
