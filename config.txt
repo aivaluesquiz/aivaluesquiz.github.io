@@ -40,7 +40,7 @@ analytics: aivalues
 # length, time taken and every axis score (no answers, no names).
 # Put your Apps Script web app address here (see collector.gs).
 # Leave it empty to turn it off.
-results sheet: https://script.google.com/macros/s/AKfycbyIu4KCTldj8WPiDmnYbF7NW46y14dJQDvAMtjMENXwpmw0AdYw8nVCggb5oyiIVNFR/exec
+results sheet:
 results sheet note: Your scores are saved anonymously, with no name or personal details, to help improve the quiz.
 
 # The text on the home page. Each intro line is one paragraph.
@@ -126,7 +126,7 @@ Short      | Limited        | Current AI methods are close to their limits.
 Short      | Transformative | AI is already genuinely useful for serious mathematics.
 Short      | Transformative | AI agents will run whole companies within our lifetime.
 Short      | Limited        | AI's impact on the world will be smaller than most people expect.
-Short      | Limited        | Large language models just predict the next word; there's no reasoning or understanding behind their answers.
+Short      | Limited        | Chatbots just predict the next word. There's no real reasoning behind their answers.
 Normal     | Limited        | AI whistleblowers exaggerate how capable AI really is.
 Normal     | Transformative | Within 20 years, most scientific research will be done by AI.
 Long       | Transformative | AI can reason through problems it has never seen before.
@@ -140,17 +140,17 @@ left:  Anti-AI | skull | #f44336
 right: Pro-AI | hand-heart | #4caf50
 
 Short      | Pro-AI | AI will make most people more productive.
-Short      | Anti-AI | AI is making people worse at thinking for themselves, more than it helps them think.
+Short      | Anti-AI | Overall, AI is making people less intelligent.
 Short      | Pro-AI | On balance, AI will make ordinary people's lives better.
 Short      | Anti-AI | Most of what AI is used for today does more harm than good.
 Short      | Pro-AI | Ordinary people will gain more from AI than big companies will.
 Short      | Anti-AI | AI will make life worse for the poor.
 Short      | Pro-AI | AI will give people more free time.
-Short      | Anti-AI | AI will make scams easier, more than it will help prevent them.
+Short      | Anti-AI | AI will help scammers more than it helps stop them.
 Short      | Pro-AI | Future generations will be glad AI was invented.
 Short      | Anti-AI | The world would be better off if advanced AI had never been invented.
 Normal     | Pro-AI | The benefits of AI in medicine outweigh its risks.
-Normal     | Anti-AI | AI will mostly be used to manipulate and watch people.
+Normal     | Anti-AI | AI will mostly be used to manipulate and spy on people.
 Long       | Pro-AI | AI will help people live longer, healthier lives.
 Long       | Anti-AI | AI will make most people's jobs worse.
 Extra long | Pro-AI | AI will help cure diseases that have been untreatable for centuries.
@@ -164,7 +164,7 @@ right: Free rein | horse-variant | #e91e63
 
 Normal     | Regulate   | A global pause on the most powerful AI would be a good idea.
 Normal     | Free rein  | AI companies should release new models as fast as they can.
-Normal     | Regulate   | No new AI model should be released until a government regulator signs it off.
+Normal     | Regulate   | No new AI model should be released until a government regulator approves it.
 Normal     | Free rein  | Slowing down AI would cost more lives than it saves.
 Normal     | Regulate   | Labs should stop building more powerful AI until they understand the systems they already have.
 Normal     | Free rein  | Moving too slowly on AI is a bigger risk than moving too fast.
@@ -183,7 +183,7 @@ about: Whether training AI on people's work is fair, like a person learning from
 left:  Theft | copyright | #ffeb3b
 right: Fair use | share-variant | #2196f3
 
-Normal     | Fair use | Training AI on public work is fair, the same way a person learns from it.
+Normal     | Fair use | Training AI on public work is fair, just as it's fair for a person to learn from it.
 Normal     | Theft    | Using someone's art to train AI without their permission is stealing.
 Normal     | Fair use | Training an AI on an artist's style is no different from a human studying that style.
 Normal     | Theft    | AI image generators are built on stolen art.
@@ -236,12 +236,12 @@ right: AI can create | robot | #ffc107
 
 Normal     | Human only    | AI art isn't real art.
 Normal     | Human only    | A maths proof that no human understands is meaningless.
-Normal     | Human only    | A machine can never create anything truly novel; it can only do what it was built to do.
+Normal     | Human only    | A machine can never create something truly novel.
 Normal     | AI can create | An AI-written novel can be as moving as one written by a person.
 Normal     | AI can create | Making images or music with AI is a real creative skill.
 Normal     | AI can create | A song is just as good whether a person or an AI wrote it.
 Extra long | Human only    | Something made without human effort has no soul, and is worth less because of it.
-Extra long | AI can create | AI can write a joke that is genuinely funny.
+Extra long | AI can create | AI can already write jokes that are genuinely funny.
 Extra long | Human only    | AI-generated music shouldn't be allowed to win awards.
 
 [axis] Openness
@@ -261,7 +261,7 @@ about: Whether we can make advanced AI reliably do what we want, or whether that
 left:  Impossible | shield-off | #795548
 right: Solvable | shield-check | #00bcd4
 
-Long       | Solvable   | It is possible to make AI reliably do what humans want.
+Long       | Solvable   | We can make AI reliably do what humans want.
 Long       | Impossible | If AI ever becomes smarter than us, we won't be able to control it.
 Long       | Solvable   | AI labs are making real progress on safety.
 Long       | Impossible | If an AI developed goals of its own, it would probably hide them from us.
@@ -287,7 +287,7 @@ Extra long | Just a machine | A digital computer can never think like a brain, b
 Extra long | Just a machine | Human behaviour can't be captured by any set of rules, so no machine can fully copy it.
 Extra long | Really thinks  | Some chatbots already have something like feelings.
 Extra long | Really thinks  | Whether a mind is made of neurons or silicon makes no difference.
-Extra long | Really thinks  | AI models understand what they read, not just predict the next word.
+Extra long | Really thinks  | AI models understand what they read. They don't just predict the next word.
 Extra long | Really thinks  | If an AI says it's suffering, we should take that seriously.
 
 [axis] Ownership
@@ -316,9 +316,9 @@ left:  Cooperate | handshake | #03a9f4
 right: Arms race | tank | #b71c1c
 
 Long       | Arms race | My country must lead the world in AI, whatever it takes.
-Long       | Cooperate | AI needs an international treaty, like nuclear weapons.
+Long       | Cooperate | AI needs an international treaty, like the ones on nuclear weapons.
 Long       | Arms race | Countries are right to stop rivals from getting the most advanced AI chips.
-Long       | Cooperate | It's worth slowing down military AI to reach an international treaty on it.
+Long       | Cooperate | Countries should slow down military AI if that helps them reach a treaty on it.
 Long       | Arms race | The military and intelligence services should get the best AI first.
 Long       | Cooperate | An AI arms race is more dangerous than losing the race.
 Long       | Cooperate | Weapons that choose their own targets should be banned worldwide.
@@ -333,7 +333,7 @@ about: Whether AI will leave society better informed, like the internet at its b
 left:  Post-truth | weather-fog | #ff9800
 right: Post-ignorance | lightbulb-on | #3f51b5
 
-Long       | Post-ignorance | AI will make people better informed on average.
+Long       | Post-ignorance | On average, AI will make people better informed.
 Long       | Post-truth     | AI will make misinformation more common than ever.
 Long       | Post-ignorance | AI will make expert knowledge available to everyone.
 Long       | Post-truth     | AI-written content will make it harder to find trustworthy information online.
@@ -346,7 +346,7 @@ left:  Dead end | sign-caution | #795548
 right: Way forward | road-variant | #009688
 
 Extra long | Dead end    | Large language models will never reach human-level intelligence, however big they get.
-Extra long | Way forward | Making today's AI models bigger and training them for longer will be enough to reach human-level AI.
+Extra long | Way forward | Bigger versions of today's AI models, trained for longer, will reach human-level intelligence.
 Extra long | Dead end    | Truly intelligent AI will need a completely different approach from today's chatbots.
 Extra long | Way forward | The design behind today's chatbots will power the most advanced AI of the next decade.
 Extra long | Dead end    | Learning from text alone can never give an AI real understanding of the world.
@@ -359,7 +359,7 @@ right: Monitoring | cctv | #455a64
 
 Extra long | Privacy    | AI that recognises people's faces should be banned in public places.
 Extra long | Monitoring | AI cameras that spot crimes in public are worth the loss of privacy.
-Extra long | Privacy    | Governments using AI to watch citizens is more dangerous than the crimes it might stop.
+Extra long | Privacy    | Government AI surveillance is more dangerous than the crimes it might stop.
 Extra long | Monitoring | People with nothing to hide shouldn't worry about AI surveillance.
 Extra long | Privacy    | Employers shouldn't be allowed to use AI to monitor their staff.
 Extra long | Monitoring | Governments should be able to use AI to scan messages for terrorism and child abuse.
@@ -396,7 +396,7 @@ right: Fine | robot-love | #e91e63
 Extra long | Fine      | Having an AI boyfriend or girlfriend is fine.
 Extra long | Unhealthy | Talking to today's chatbots about your mental health is a bad idea.
 Extra long | Unhealthy | AI will never be a good substitute for a human therapist.
-Extra long | Fine      | AI therapy apps can genuinely help people who can't afford a therapist.
+Extra long | Fine      | AI therapy apps genuinely help people who can't afford a therapist.
 Extra long | Unhealthy | AI companions will make people lonelier.
 Extra long | Fine      | Falling in love with an AI can be real love.
 Extra long | Unhealthy | Treating an AI as a friend is unhealthy.
