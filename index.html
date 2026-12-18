@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AIvalues</title>
 <meta name="description" content="AIvalues: where do you stand on AI? Answer statements and see where you land on the AI compass: Accelerationist, Pragmatist, Skeptic or Doomer.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AIvalues">
+<meta property="og:title" content="AIvalues: where do you stand on AI?">
+<meta property="og:description" content="Answer statements about AI and see where you land on the AI compass: Accelerationist, Pragmatist, Skeptic or Doomer.">
+<meta property="og:url" content="https://aivaluesquiz.github.io/">
+<meta property="og:image" content="https://aivaluesquiz.github.io/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AIvalues: a compass with Pragmatist, Accelerationist, Skeptic and Doomer corners">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AIvalues: where do you stand on AI?">
+<meta name="twitter:description" content="Answer statements about AI and see where you land on the AI compass.">
+<meta name="twitter:image" content="https://aivaluesquiz.github.io/preview.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
 <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700|Roboto:400,700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" rel="stylesheet">
 <style>
@@ -210,12 +225,20 @@ function parse(text){
   mraw.forEach(({n,t})=>{const p=t.split("|").map(x=>x.trim());
     if(p.length<4){bad(n,t,"A match needs four parts:  name | across, up | signature axes (or -) | description");return}
     const home=p[1].split(",").map(x=>+x.trim());if(home.length!=2||home.some(x=>!isFinite(x)||x<-100||x>100)){bad(n,t,'The second part is the match\'s spot on the compass: two numbers from -100 to 100, e.g.  80, 70');return}
-    const sig={};let ok=true;
-    if(p[2]!="-"&&p[2]!="")p[2].split(",").forEach(part=>{const m=part.trim().match(/^(.*?)\s+(-?\d+(?:\.\d+)?)$/);
-      if(!m){ok=false;bad(n,t,`"${part.trim()}" should be an axis name and a number, e.g.  Regulation 70`);return}
+    const sig={},cond=[];let ok=true;
+    if(p[2]!="-"&&p[2]!="")p[2].split(",").forEach(part=>{
+      const na=part.trim().match(/^(.*?)\s+not asked$/i);
+      if(na){const a=C.axes.find(a=>norm(a.name)==norm(na[1]));if(!a){ok=false;bad(n,t,`There's no axis called "${na[1].trim()}".${close(norm(na[1]),C.axes.map(a=>norm(a.name)),k=>C.axes.find(a=>norm(a.name)==k).name)}`);return}
+        cond.push({a,none:true});return}
+      const q=part.trim().match(/^(.*?)\s+(above|below)\s+(-?\d+(?:\.\d+)?)(\s+or not asked)?$/i);
+      if(q){const a=C.axes.find(a=>norm(a.name)==norm(q[1]));if(!a){ok=false;bad(n,t,`There's no axis called "${q[1].trim()}".${close(norm(q[1]),C.axes.map(a=>norm(a.name)),k=>C.axes.find(a=>norm(a.name)==k).name)}`);return}
+        cond.push({a,up:q[2].toLowerCase()=="above",v:+q[3],skip:!!q[4]});return}
+      const m=part.trim().match(/^(.*?)\s+(-?\d+(?:\.\d+)?)$/);
+      if(!m){ok=false;bad(n,t,`"${part.trim()}" should be an axis name and a number (e.g.  Regulation 70), or a condition (e.g.  Regulation above -10)`);return}
       const a=C.axes.find(a=>norm(a.name)==norm(m[1]));if(!a){ok=false;bad(n,t,`There's no axis called "${m[1].trim()}".${close(norm(m[1]),C.axes.map(a=>norm(a.name)),k=>C.axes.find(a=>norm(a.name)==k).name)}`);return}
       sig[a.name]=+m[2]});
-    if(ok)C.matches.push([p[0],t.split("|").slice(3).join("|").trim(),home[0],home[1],sig])});
+    if(ok&&cond.length&&Object.keys(sig).length){ok=false;bad(n,t,"A match can have signature axes (e.g.  Work -80) or conditions (e.g.  Regulation above -10), not both")}
+    if(ok)C.matches.push([p[0],t.split("|").slice(3).join("|").trim(),home[0],home[1],sig,cond])});
   const axisBy=v=>{if(!v)return null;const a=C.axes.find(a=>norm(a.name)==norm(v[0]));if(!a)bad(v[1],v[2],`There's no axis called "${v[0]}"`);return a};
   C.across=axisBy(C.across)||C.axes[0];C.up=axisBy(C.up)||C.axes[1];C.mix=(C.mix||[]).map(axisBy).filter(a=>a&&a!=C.up&&a!=C.across);
   if(C.across&&C.across==C.up)bad(0,"","across and up must be two different axes");
@@ -227,7 +250,7 @@ function parse(text){
 }
 
 /* ---------- quiz ---------- */
-let C,L=[],i=0,ans=[],lock=0,T0=0;
+let C,L=[],i=0,ans=[],lock=0,T0=0,sent=false;
 const ofLen=t=>{const qs=C.qs.filter(q=>q.len<=t);if(C.order!="mixed")return qs;
   const g=C.axes.map(a=>qs.filter(q=>q.eff[0].ax==a)),out=[];for(let k=0;out.length<qs.length;k++)g.forEach(x=>{if(x[k])out.push(x[k])});return out};
 // shuffled: a new random order each time, with each axis spread evenly through the quiz and never twice in a row where avoidable
@@ -274,7 +297,7 @@ function home(){
   pick(sel);$("more").hidden=false;
 }
 let LT=0;
-function start(t){LT=t;T0=Date.now();track("start-"+slug(C.lengths[t]),"Started "+C.lengths[t]);L=C.order=="shuffled"?shuffled(C.qs.filter(q=>q.len<=t)):ofLen(t);i=0;ans=[];lock=0;document.body.className="quiz";window.scrollTo(0,0);show();fitQ();try{history.pushState({q:0},"",location.pathname)}catch(e){}}
+function start(t){LT=t;T0=Date.now();track("start-"+slug(C.lengths[t]),"Started "+C.lengths[t]);L=C.order=="shuffled"?shuffled(C.qs.filter(q=>q.len<=t)):ofLen(t);i=0;ans=[];lock=0;sent=false;document.body.className="quiz";window.scrollTo(0,0);show();fitQ();try{history.pushState({q:0},"",location.pathname)}catch(e){}}
 function show(){$("num").textContent=`Question ${i+1} of ${L.length}`;$("q").textContent=L[i].text;$("back").disabled=false}
 function fitQ(){const q=$("q");if(!L.length)return;q.style.minHeight="";let h=0;for(const s of L){q.textContent=s.text;h=Math.max(h,q.offsetHeight)}q.style.minHeight=h+"px";q.textContent=L[i].text}
 addEventListener("resize",()=>{if(document.body.className=="quiz")fitQ()});
@@ -287,7 +310,7 @@ addEventListener("popstate",e=>{const st=e.state;$("tip")&&($("tip").hidden=true
   else if(st&&st.r&&L.length&&ans.length==L.length)result(false);
   else if(!fromLink())document.body.className=""});
 $("copy").onclick=()=>{$("link").select();navigator.clipboard&&navigator.clipboard.writeText($("link").value);$("copy").textContent="Copied"};
-$("dl").onclick=()=>{const a=document.createElement("a");a.href=$("card").src;a.download="aivalues-results.png";a.click()};
+$("dl").onclick=()=>{if(!$("card").getAttribute("src"))return;const a=document.createElement("a");a.href=$("card").src;a.download="aivalues-results.png";a.click()};
 $("again").onclick=()=>{document.body.className="";try{history.pushState(null,"",location.pathname)}catch(e){}window.scrollTo(0,0)};
 
 const ink=h=>{let x=h.slice(1);if(x.length==3)x=x.replace(/./g,c=>c+c);const n=parseInt(x,16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)<140?"#fff":"#222"};
@@ -296,23 +319,27 @@ function lean(x,e){const m=Math.abs(x),name=e.name,lc=/^.[a-z]/.test(name)?name[
 const key=a=>a.name.toLowerCase().replace(/[^a-z0-9]+/g,"");
 // Headline: the nearest compass-only match to the dot on the grid (matches with no signature axes).
 // Extra: the topic match the person fits most strongly, if every one of its signature axes was asked
-// and scored at least 75% of the way to its target (e.g. -60 or below for -80).
+// and scored at least 60% of the way to its target (e.g. -48 or below for -80).
 // If several qualify, the one covering the most signature axes wins; among those, the one the
 // person is most extreme on (average score towards each target). Ties: listed first.
-function closest(v){const S=0.8,x=v.get(C.across)||0,y=v.get(C.up)||0;let best=null,bd=1e9,ex=null,eb=0;
-  C.matches.forEach(([n,d,cx,cy,sig])=>{const ks=Object.keys(sig);
-    if(!ks.length){const s=(x-cx*S)**2+(y-cy*S)**2;if(s<bd){bd=s;best=[n,d]}return}
+// Exception (guard below): a much stronger single-topic view on another topic beats a broad match.
+function closest(v){const S=0.8,x=v.get(C.across)||0,y=v.get(C.up)||0;let best=null,bd=1e9,ex=null,eb=0;const fit=[];
+  C.matches.forEach(([n,d,cx,cy,sig,cond])=>{const ks=Object.keys(sig);
+    if(!ks.length){if((cond||[]).some(c=>c.none?v.has(c.a):v.has(c.a)?(c.up?!(v.get(c.a)>=c.v):!(v.get(c.a)<c.v)):!c.skip))return;const s=(x-cx*S)**2+(y-cy*S)**2;if(s<bd){bd=s;best=[n,d]}return}
     const sa=ks.map(k=>C.axes.find(a=>a.name==k));if(sa.some(a=>!a||!v.has(a)))return;
-    if(ks.some((k,m)=>sig[k]&&v.get(sa[m])/sig[k]<.75))return;
-    const r=ks.length*1000+ks.reduce((t,k,m)=>t+v.get(sa[m])*Math.sign(sig[k]),0)/ks.length;if(r>eb){eb=r;ex=[n,d]}});
+    if(ks.some((k,m)=>sig[k]&&v.get(sa[m])/sig[k]<.6))return;
+    const str=ks.map((k,m)=>v.get(sa[m])*Math.sign(sig[k])),r=ks.length*1000+str.reduce((t,x)=>t+x,0)/ks.length;fit.push({n,d,ks,str});if(r>eb){eb=r;ex=[n,d]}});
+  // Guard: a broader match can't beat a single-topic match on a topic it doesn't cover
+  // when that topic is 40+ points stronger than the broader match's weakest axis.
+  const w=ex&&fit.find(f=>f.n==ex[0]);if(w&&w.ks.length>1){const weak=Math.min(...w.str),alt=fit.filter(f=>f.ks.length==1&&!w.ks.includes(f.ks[0])&&f.str[0]-weak>=40).sort((a,b)=>b.str[0]-a.str[0])[0];if(alt)ex=[alt.n,alt.d]}
   if(best&&ex&&ex[0]==best[0])ex=null;return best&&[...best,ex]}
-function result(rec){
+function result(rec){const push=rec;rec=rec&&!sent;if(rec)sent=true; // one row per quiz run, even if they go back and change an answer
   const s=new Map,n=new Map;
   L.forEach((q,k)=>q.eff.forEach(e=>{s.set(e.ax,(s.get(e.ax)||0)+(ans[k]-2)*e.dir*e.w);n.set(e.ax,(n.get(e.ax)||0)+e.w)}));
   const v=new Map;s.forEach((x,a)=>v.set(a,x/(2*n.get(a))*100));
   const tp=C.mix.filter(a=>v.has(a)),w=C.upw??.5,gen=v.get(C.up);
   if(tp.length&&v.has(C.up))v.set(C.up,w*v.get(C.up)+(1-w)*tp.reduce((t,a)=>t+v.get(a),0)/tp.length);
-  showRes(v,LT,false,rec?"push":"none");
+  const vr=new Map;v.forEach((x,a)=>vr.set(a,Math.round(x)));showRes(vr,LT,false,push?"push":"none");
   if(rec&&C.sheet){const d={length:C.lengths[LT],secs:Math.round((Date.now()-T0)/1000)};C.axes.forEach(a=>{if(v.has(a))d[key(a)]=Math.round(v.get(a)*10)/10});
     if(tp.length&&gen!=null)d[key(C.up)+"_general"]=Math.round(gen*10)/10;
     // sendBeacon is the most reliable way across browsers (Safari included); plain fetch is the fallback
@@ -346,22 +373,30 @@ function showRes(v,LT,shared,mode){
   $("match").textContent=mn;$("matchd").textContent=md;$("m2w").hidden=!m2;$("m2").textContent=m2?m2[0]:"";$("m2d").textContent=m2?m2[1]:"";
   const q="?"+C.axes.filter(a=>v.has(a)).map(a=>key(a)+"="+Math.round(v.get(a))).join("&");
   const url=(C.site?"https://"+C.site+"/":location.href.split(/[?#]/)[0])+q;$("link").value=url;try{if(mode=="push")history.pushState({r:1},"",q)}catch(e){}
-  card(v,mn,C.site||location.host||"",LT,m2&&m2[0]).then(d=>$("card").src=d);
+  card(v,mn,C.site||location.host||"",LT,m2&&m2[0],cx,cy).then(d=>$("card").src=d).catch(()=>{});
   document.body.className="res";window.scrollTo(0,0);
 }
-async function card(v,mn,url,LT,m2){
+async function card(v,mn,url,LT,m2,cx,cy){
   try{await Promise.all(["700 80px Montserrat","300 50px Montserrat","400 50px Montserrat","48px \"Material Design Icons\""].map(f=>document.fonts.load(f)))}catch(e){}
   const glyph=n=>{const i=document.createElement("i");i.className="mdi mdi-"+n;i.style.cssText="position:absolute;left:-999px";document.body.appendChild(i);const c=getComputedStyle(i,"::before").content;i.remove();return c&&c!="none"?c.replace(/^["']|["']$/g,""):""};
   const fit=(t,max,px,wt)=>{let s=px;g.font=`${wt} ${s}px Montserrat, sans-serif`;while(s>12&&g.measureText(t).width>max){s--;g.font=`${wt} ${s}px Montserrat, sans-serif`}};
-  // same layout as the 8values share image: 800 wide, title + result top left,
-  // site + edition top right, then one bar per axis with icon tiles at both ends
-  const ax=C.axes.filter(a=>v.has(a)),W=800,P=118,B0=m2?244:178,H=B0+(ax.length-1)*P+106,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  // 8values-style share image, 800 wide: title + result top left, small compass top right,
+  // one bar per axis with icon tiles at both ends, site + edition in the footer
+  const ax=C.axes.filter(a=>v.has(a)),W=800,P=118,S=196,L=22,CB=S+2*L,B0=Math.max(m2?244:178,CB+36),H=B0+(ax.length-1)*P+162,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
   g.fillStyle="#eee";g.fillRect(0,0,W,H);g.fillStyle="#222";
-  g.textAlign="left";g.font="700 80px Montserrat, sans-serif";g.fillText(C.title,24,92);const tw=g.measureText(C.title).width;
-  fit(mn,W-48,56,300);g.fillText(mn,24,146);if(m2){const t="Strongest view: "+m2;fit(t,W-48,32,300);g.fillText(t,24,190)}
-  g.textAlign="right";fit(url,W-tw-72,30,300);g.fillText(url,W-24,52);g.font="300 30px Montserrat, sans-serif";g.fillText(C.lengths[LT]+" Edition",W-24,88);
+  const tmax=W-48-CB-10;g.textAlign="left";fit(C.title,tmax,80,700);g.fillText(C.title,24,92);
+  fit(mn,tmax,56,300);g.fillText(mn,24,146);if(m2){const t="Strongest view: "+m2;fit(t,tmax,32,300);g.fillText(t,24,190)}
+  g.textAlign="center";g.fillStyle="#555";const ft=url+"  \u00b7  "+C.lengths[LT]+" Edition";fit(ft,W-48,28,300);g.fillText(ft,W/2,H-24);
+  // compass, same look as the one on the results page
+  {const m=W-24-CB+L,n=10+L,h=S/2,Ox=m+h,Oy=n+h;
+    [["#FF7575",m,n],["#42AAFF",Ox,n],["#9AED97",m,Oy],["#C09AEA",Ox,Oy]].forEach(([f,x,y])=>{g.fillStyle=f;g.fillRect(x,y,h,h)});
+    g.strokeStyle="rgba(255,255,255,.7)";g.lineWidth=1;for(let k=1;k<20;k++){const q=k*S/20;g.beginPath();g.moveTo(m+q,n);g.lineTo(m+q,n+S);g.moveTo(m,n+q);g.lineTo(m+S,n+q);g.stroke()}
+    g.strokeStyle="#000";g.lineWidth=2;g.beginPath();g.moveTo(Ox,n);g.lineTo(Ox,n+S);g.moveTo(m,Oy);g.lineTo(m+S,Oy);g.stroke();g.strokeRect(m,n,S,S);
+    g.fillStyle="#555";g.textAlign="center";g.textBaseline="middle";fit(C.up.ends[1].name,S,15,700);g.fillText(C.up.ends[1].name,Ox,n-L/2);fit(C.up.ends[0].name,S,15,700);g.fillText(C.up.ends[0].name,Ox,n+S+L/2);
+    [[m-L/2,C.across.ends[0].name],[m+S+L/2,C.across.ends[1].name]].forEach(([x,t])=>{fit(t,S,15,700);g.save();g.translate(x,Oy);g.rotate(-Math.PI/2);g.fillText(t,0,0);g.restore()});
+    g.textBaseline="alphabetic";g.fillStyle="#e00";g.strokeStyle="#000";g.lineWidth=2;g.beginPath();g.arc(Ox+cx/100*h,Oy-cy/100*h,9,0,7);g.fill();g.stroke()}
   const T=97,X=26,bx=X+T-6,bw=W-2*bx;
-  const tile=(e,x,b)=>{const ty=b-6;g.fillStyle="#222";g.beginPath();g.roundRect(x,ty,T,T+2,8);g.fill();g.fillStyle=e.col;g.fillRect(x+6,ty+6,T-12,T-34);
+  const tile=(e,x,b)=>{const ty=b-6;g.fillStyle="#222";if(g.roundRect){g.beginPath();g.roundRect(x,ty,T,T+2,8);g.fill()}else g.fillRect(x,ty,T,T+2);g.fillStyle=e.col;g.fillRect(x+6,ty+6,T-12,T-34);
     g.fillStyle="#fff";g.textAlign="center";fit(e.name.toUpperCase(),T-10,16,700);if(g.measureText(e.name.toUpperCase()).width>T-10){let z=12;while(z>7&&(g.font=`700 ${z}px Montserrat, sans-serif`,g.measureText(e.name.toUpperCase()).width>T-10))z--};g.fillText(e.name.toUpperCase(),x+T/2,ty+T-8);
     const gl=e.icon&&glyph(e.icon);if(gl){g.fillStyle="#222";g.font='62px "Material Design Icons"';g.textBaseline="middle";g.fillText(gl,x+T/2,ty+6+(T-34)/2+3);g.textBaseline="alphabetic"}};
   ax.forEach((a,k)=>{const b=B0+k*P,x=v.get(a),r=(x+100)/2,l=100-r,[e0,e1]=a.ends,lw=bw*l/100;

@@ -99,7 +99,7 @@ right: Transformative | rocket-launch | #3f51b5
 Short      | Transformative | AI will be able to do almost any job a human can do on a computer within 10 years.
 Short      | Limited        | Chatbots are just "stochastic parrots": they stitch words together without understanding any of them.
 Short      | Transformative | AI will eventually be smarter than the smartest humans in every field.
-Short      | Limited        | Most claims about what AI will soon do are hype to sell products and raise money.
+Short      | Limited        | Most claims about what AI will soon do are unfounded hype to sell products and raise money.
 Short      | Transformative | AI will make major scientific discoveries on its own.
 Short      | Limited        | Current AI methods are close to their limits.
 Short      | Transformative | AI is already genuinely useful for serious mathematics.
@@ -246,8 +246,8 @@ Long       | Solvable   | AI labs are making real progress on safety.
 Long       | Impossible | If an AI developed goals of its own, it would probably hide them from us.
 Long       | Solvable   | With enough testing, we can know whether an AI is safe.
 Long       | Impossible | An AI trained to be helpful will probably end up with goals nobody intended.
-Long       | Impossible | AI poses a real risk of wiping out humanity.
-Long       | Solvable   | Fears of AI wiping out humanity are science fiction.
+Normal     | Impossible | AI poses a real risk of wiping out humanity.
+Normal     | Solvable   | Fears of AI wiping out humanity are science fiction.
 Extra long | Impossible | If AI gets smart enough, it will be able to deceive the people who built it.
 Extra long | Solvable   | AI can be taught human values, much like a child can.
 
@@ -391,31 +391,46 @@ Extra long | Fine      | An AI friend is better than no friend at all.
 #    that define a topic match, each with where it sits
 #    (-100 = left end, 100 = right end).
 #
+#  A compass match can have conditions instead of -, e.g.
+#  "Regulation above 10" (asked, and 10 or higher), "Regulation
+#  below -10" (asked, and under -10), "Regulation not asked", or
+#  two together: "Regulation above -10, Regulation below 10".
+#
 #  The headline result is the compass match nearest the dot.
 #  A topic match is added underneath as "Strongest view" when
 #  the quiz asked all its signature axes and the person got at
-#  least 3/4 of the way to each (e.g. -60 or below for -80).
+#  least 3/5 of the way to each (e.g. -48 or below for -80).
 #  Topic descriptions should only talk about their topic, since
 #  the headline already covers capability and pro/anti.
 #  If several fit, the one covering the most of the person's
-#  views wins, then the one they're most extreme on.
+#  views wins, then the one they're most extreme on. Exception:
+#  a single-topic match wins over a broader one if its topic is
+#  40+ points stronger than the broader match's weakest axis.
 # ==========================================================
 
 [matches]
 
 # Compass matches
-Accelerationist         | 80, 75   | - | AI will change everything for the better, so build it as fast as possible.
-Optimist                | 40, 40   | - | AI will be a big deal, and mostly a good one.
-Enthusiast              | 0, 70    | - | You like AI, whatever it ends up being able to do.
-Pragmatist              | -40, 40  | - | AI is a handy tool: useful, overhyped, and nothing to panic about.
+Accelerationist         | 95, 65   | Regulation not asked | AI will change everything, and that's a great thing.
+Unregulated Accelerationist | 95, 65 | Regulation above 25 | Build AI as fast as possible, with nothing slowing it down.
+Accelerationist         | 95, 65   | Regulation above -20, Regulation below 25 | AI will change everything for the better, so build it fast.
+Careful Accelerationist | 95, 65   | Regulation below -20, Regulation above -50 | Build it fast, but build it safe.
+Steward                 | 95, 65   | Regulation below -50 | AI could be the best thing ever to happen to us, if we go slowly and carefully.
+Optimist                | 65, 40   | - | AI will be a big deal, and mostly a good one.
+Enthusiast              | 0, 60    | - | You like AI, whatever it ends up being able to do.
+Pragmatist              | -65, 40  | - | AI is a handy tool: useful, overhyped, and nothing to panic about.
 Futurist                | 80, 0    | - | AI will change everything. Whether that's good is still open.
 Moderate                | 0, 0     | - | You see both sides of most AI debates.
 Hype Skeptic            | -80, 0   | - | AI is far less capable than the hype says.
-Wary                    | 40, -40  | - | AI will matter a lot, and that makes you uneasy.
-Critic                  | 0, -50   | - | You see more harm than good in AI.
-Doubter                 | -40, -40 | - | AI is overhyped, and you're not keen on it.
-Doomer                  | 80, -70  | - | AI is coming fast and it's dangerous. Slow it down.
-Rejecter                | -80, -70 | - | AI is overhyped and harmful. The world would be better without it.
+Wary                    | 65, -40  | - | AI will matter a lot, and that makes you uneasy.
+Critic                  | 0, -60   | - | You see more harm than good in AI.
+Doubter                 | -65, -40 | - | AI is overhyped, and you're not keen on it.
+# Doomer needs x-risk worry (Alignment below -20). Short asks no Alignment, so it keeps plain Doomer.
+Doomer                  | 80, -70  | Regulation not asked | AI will be hugely powerful, and that's dangerous.
+Doomer                  | 75, -60  | Regulation below 15, Alignment below -20 | AI is coming fast and it's dangerous. Slow it down.
+Fatalist                | 75, -60  | Regulation above 15, Alignment below -20 | AI will be hugely powerful and dangerous, and there's no stopping it.
+Alarmed                 | 95, -70  | Alignment above -20 | AI will be hugely powerful, and it will hurt more people than it helps.
+Rejecter                | -95, -70 | - | AI is overhyped and harmful. The world would be better without it.
 
 # Topic matches
 Creative Defender       | -20, -40 | Copyright -80, Creativity -80 | Art belongs to people. Training AI on it is theft.
@@ -427,7 +442,7 @@ AI Socialist            | 40, 20   | Ownership 80, Work 50 | Let AI do the work,
 Open-Source Libertarian | 20, 50   | Openness 80, Regulation 60 | AI should be free to build, share and run, with no gatekeepers.
 AI Hawk                 | 70, 10   | Security 80 | AI is a race between nations, and we have to win it.
 Turingist               | 95, 55   | Mind 80 | If AI acts like it thinks, asking whether it 'really' does is meaningless.
-Digital Rights Defender | -10, -20 | Surveillance -80, Openness 40 | Keep AI out of surveillance and out of the hands of a few giants.
+Digital Rights Defender | -10, -20 | Surveillance -80, Openness 60 | Keep AI out of surveillance and out of the hands of a few giants.
 Everyday User           | 0, 60    | Personal use 80 | AI is part of your daily life, and you're glad it is.
 Safety Advocate         | 60, 20   | Alignment -70, Regulation -60 | Get AI safety right before anything else.
 Truth Defender          | 20, -30  | Information -90 | AI will flood the world with fakes and lies.
@@ -435,3 +450,7 @@ Free Marketeer          | 50, 40   | Ownership -80, Regulation 50 | Governments 
 Security First          | 40, 10   | Surveillance 80 | AI should help keep people safe, even if it costs some privacy.
 Companion Fan           | 0, 50    | Relationships 80 | AI friends and companions are fine by you.
 Old-School              | -20, -30 | Education -80, Relationships -60 | Keep AI out of classrooms and out of people's personal lives.
+Open Culture            | 30, 50   | Copyright 90, Creativity 90 | Learning from art is fair, and AI can make real art.
+Post-Work               | 40, 40   | Work 90 | Let machines do the work. People have better things to do.
+Public Owner            | 20, -20  | Ownership 80, Work -50 | The public should own AI, and jobs should be protected.
+Unplugged               | 0, -30   | Personal use -80 | You'd rather keep AI out of your own life.
