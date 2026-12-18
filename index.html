@@ -79,6 +79,7 @@ body.quiz #quiz,body.res #res,body.err #err{display:block}body.quiz #home,body.r
 #map{display:block;width:100%;max-width:520px;margin:12px auto;background:#fff}
 #m2w{margin-top:14px}
 .note{font-size:14px;color:#777;margin:18px 4px 0}.note:empty{display:none}
+#kofi{text-align:center;margin:4px 0 14px;font-size:15px}#kofi a{color:#555;text-decoration:none}#kofi a:hover{color:#222;text-decoration:underline}#kofi .mdi{font-size:18px;vertical-align:-2px}
 .mdesc{font-style:italic;color:#555;margin:-2px 4px 10px}
 .share{display:flex;gap:8px;max-width:700px;margin:8px auto}
 .share input{flex:1;min-width:0;font:15px Roboto,sans-serif;padding:8px 10px;border:2px solid #222;border-radius:8px;background:#fff}
@@ -140,6 +141,7 @@ body.quiz #quiz,body.res #res,body.err #err{display:block}body.quiz #home,body.r
   <div class="share"><input id="link" readonly><button class="small" id="copy">Copy link</button></div>
   <img id="card" alt="Your AIvalues results">
   <button class="small" id="dl">Download image</button>
+  <p id="kofi" hidden><a id="kofil" target="_blank" rel="noopener"><i class="mdi mdi-coffee"></i> <span id="kofit"></span></a></p>
   <hr>
   <button class="btn" id="again">Take the quiz again</button>
 </div>
@@ -175,6 +177,8 @@ function parse(text){
         if(c&&!/^[a-z0-9-]+$/.test(c))bad(n,t,'The analytics code should be just your GoatCounter code, e.g. "aivalues" from aivalues.goatcounter.com');else C.gc=c}
       else if(k=="results sheet"){if(v&&!/^https:\/\/script\.google\.com\/\S+\/exec$/.test(v))bad(n,t,'The results sheet should be your Apps Script web app address: it starts with https://script.google.com/ and ends with /exec');else C.sheet=v}
       else if(k=="results sheet note")C.sheetNote=v;
+      else if(k=="tip link"){if(v&&!/^https:\/\/\S+$/.test(v))bad(n,t,'The tip link should be a full web address starting with https://, e.g. https://ko-fi.com/aivalues');else C.tip=v}
+      else if(k=="tip text")C.tipText=v;
       else if(k=="lengths")C.lengths=v.split(",").map(x=>x.trim()).filter(Boolean);
       else if(k=="recommended length")C.rec=[v,n,t];
       else if(k=="across")C.across=[v,n,t];
@@ -414,6 +418,7 @@ function load(text){
   const out=parse(text);C=out.C;
   if(out.errs.length){const grp=new Map;out.errs.forEach(e=>{const k=e.msg.replace(/^"[^"]*"/,"").length&&/isn't the end|isn't one of your lengths/.test(e.msg)?e.msg:e.msg+"\u0000"+e.n;if(!grp.has(k))grp.set(k,{...e,ns:[]});grp.get(k).ns.push(e.n)});
     $("errs").innerHTML=[...grp.values()].slice(0,30).map(e=>{const ns=e.ns.filter(Boolean),many=ns.length>1;return `<li>${ns.length?`<b>Line${many?"s":""} ${ns.length>6?ns.slice(0,6).join(", ")+` and ${ns.length-6} more`:ns.join(", ")}:</b> `:""}${esc(e.msg)}${e.line&&!many?`<br><code>${esc(e.line)}</code>`:""}</li>`}).join("");document.body.className="err";return}
+  if(C.tip){$("kofil").href=C.tip;$("kofit").textContent=C.tipText||"Support "+C.title;$("kofil").onclick=()=>track("tip","Tip link");$("kofi").hidden=false}
   home();stats();
   fromLink();
 }
