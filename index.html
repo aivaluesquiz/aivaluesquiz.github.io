@@ -197,6 +197,8 @@ function parse(text){
     if(ic){if(ax)ax.icon=ic[1].trim();return}
     const ab=t.match(/^about\s*:\s*(.*)$/i);
     if(ab){if(ax)ax.about=ab[1].trim();return}
+    const bf=t.match(/^bar from\s*:\s*(.*)$/i);
+    if(bf){if(ax)ax.barFrom=[bf[1].trim(),n,t];return}
     const side=t.match(/^(left|right)\s*:\s*(.*)$/i);
     if(side){if(!ax)return;const [name,icon,col]=side[2].split("|").map(x=>x.trim());
       if(!name){bad(n,t,"Give this end a name");return}
@@ -211,6 +213,8 @@ function parse(text){
   C.axes.forEach(a=>{[0,1].forEach(k=>{const e=a.ends[k];if(!e){bad(a.n,"[axis] "+a.name,`This axis needs a "${k?"right":"left"}:" line`);return}
     const key=norm(e.name);if(ends[key])bad(a.n,"[axis] "+a.name,`The end name "${e.name}" is also used on the ${ends[key].ax.name} axis. Every end needs its own name`);ends[key]={ax:a,dir:k?1:-1}})});
   const names=Object.keys(ends),lens=C.lengths.map(norm);
+  // "bar from: Long" hides an axis bar (results + share image) in shorter tests; its score still counts for matches
+  C.axes.forEach(a=>{if(!a.barFrom)return;const [w,n,t]=a.barFrom,k=lens.indexOf(norm(w));if(k<0){bad(n,t,`"${w}" isn't one of your lengths (${C.lengths.join(", ")})`);a.barFrom=null}else a.barFrom=k});
   const dist=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]};
   const close=(w,list,orig)=>{const best=list.map(x=>[dist(w,x),x]).sort((a,b)=>a[0]-b[0])[0];return best&&best[0]<=Math.max(2,w.length/3)?` Did you mean "${orig(best[1])}"?`:""};
   const endName=k=>ends[k].ax.ends[ends[k].dir>0?1:0].name,lenName=k=>C.lengths[lens.indexOf(k)];
@@ -263,6 +267,7 @@ function shuffled(qs){const g=new Map;qs.forEach(q=>{const a=q.eff[0].ax;if(!g.h
   const L=out.sort((a,b)=>a[0]-b[0]).map(x=>x[1]),ax=q=>q.eff[0].ax;
   for(let k=1;k<L.length;k++)if(ax(L[k])==ax(L[k-1])){const j=L.findIndex((q,m)=>m>k&&ax(q)!=ax(L[k])&&ax(q)!=ax(L[k-1])&&(m+1>=L.length||ax(L[m+1])!=ax(L[k]))&&ax(L[m-1])!=ax(L[k]));if(j>0)[L[k],L[j]]=[L[j],L[k]]}
   return L}
+const shows=(a,t)=>!(a.barFrom>t);
 const axesOf=t=>C.axes.filter(a=>C.qs.some(q=>q.len<=t&&q.eff.some(e=>e.ax==a)));
 const icon=e=>e.icon?`<i class="mdi mdi-${esc(e.icon)}"></i>`:"";
 const tip=a=>a.about?` data-tip="${esc(a.name)}|${esc(a.about)}" tabindex="0"`:"";
@@ -293,9 +298,9 @@ function home(){
   if(C.lengths.length<2){$("more").hidden=true;return}
   $("seg").innerHTML=C.lengths.map((l,t)=>`<button data-t="${t}">${esc(l)}<small>${cnt(t)}<span class="qw"> questions</span></small></button>`).join("");
   let sel=r;
-  const pick=t=>{sel=t;$("tiles").innerHTML=all.map(a=>{const e=a.ends[1],ti=a.icon||e.icon;return `<div class="tile${T[t].has(a)?"":" off"}" style="background:${e.col}"${tip(a)}>${ti?`<i class="mdi mdi-${esc(ti)}"></i>`:"<i></i>"}<b>${esc(a.name)}</b></div>`}).join("");
+  const pick=t=>{sel=t;$("tiles").innerHTML=all.map(a=>{const e=a.ends[1],ti=a.icon||e.icon;return `<div class="tile${T[t].has(a)&&shows(a,t)?"":" off"}" style="background:${e.col}"${tip(a)}>${ti?`<i class="mdi mdi-${esc(ti)}"></i>`:"<i></i>"}<b>${esc(a.name)}</b></div>`}).join("");
     $("seg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.t==t));
-    $("go2").textContent=`Start ${C.lengths[t]} test (${cnt(t)} questions, ${T[t].size} axes)`};
+    $("go2").textContent=`Start ${C.lengths[t]} test (${cnt(t)} questions, ${[...T[t]].filter(a=>shows(a,t)).length} axes)`};
   $("seg").onclick=e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.t)};
   $("go2").onclick=()=>start(sel);
   pick(sel);$("more").hidden=false;
@@ -370,7 +375,7 @@ function showRes(v,LT,shared,mode){
   g.push(`<circle cx="${O+cx/100*h}" cy="${O-cy/100*h}" r="8" fill="#e00" stroke="#000" stroke-width="1.5"/>`);
   $("map").innerHTML=g.join("");
   const thr=innerWidth<600?30:14,box=(e,a)=>`<div class="ico" style="background:${e.col}"${tip(a)}>${icon(e)}<span${e.name.length>10?' class="lg"':""}>${esc(e.name)}</span></div>`;
-  $("bars").innerHTML=C.axes.filter(a=>v.has(a)&&a!=C.across&&a!=C.up).map(a=>{const x=v.get(a),r=(x+100)/2,l=100-r,[e0,e1]=a.ends;
+  $("bars").innerHTML=C.axes.filter(a=>v.has(a)&&a!=C.across&&a!=C.up&&shows(a,LT)).map(a=>{const x=v.get(a),r=(x+100)/2,l=100-r,[e0,e1]=a.ends;
     return `<p class="axn"><b>${esc(a.name)} Axis: </b><span>${esc(lean(x,x<0?e0:e1))}</span></p><div class="axis">${box(e0,a)}<div class="bar"><div style="width:${l}%;background:${e0.col};color:${ink(e0.col)}">${l>=thr?l.toFixed(1)+"%":""}</div><div style="width:${r}%;background:${e1.col};color:${ink(e1.col)}">${r>=thr?r.toFixed(1)+"%":""}</div></div>${box(e1,a)}</div>`}).join("");
   const few=![...v.keys()].some(a=>a!=C.across&&a!=C.up);
   const cm=C.matches.length?closest(v):null,[mn,md,m2]=cm||[lab,qk.endsWith("line")?"You sit right on the line between two quadrants.":C.ctext[qk]||"",null];
@@ -386,7 +391,7 @@ async function card(v,mn,url,LT,m2,cx,cy){
   const fit=(t,max,px,wt)=>{let s=px;g.font=`${wt} ${s}px Montserrat, sans-serif`;while(s>12&&g.measureText(t).width>max){s--;g.font=`${wt} ${s}px Montserrat, sans-serif`}};
   // 8values-style share image, 800 wide: title + result top left, small compass top right,
   // one bar per axis with icon tiles at both ends, site + edition in the footer
-  const ax=C.axes.filter(a=>v.has(a)),W=800,P=118,S=196,L=22,CB=S+2*L,B0=Math.max(m2?244:178,CB+36),H=B0+(ax.length-1)*P+162,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  const ax=C.axes.filter(a=>v.has(a)&&shows(a,LT)),W=800,P=118,S=196,L=22,CB=S+2*L,B0=Math.max(m2?244:178,CB+36),H=B0+(ax.length-1)*P+162,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
   g.fillStyle="#eee";g.fillRect(0,0,W,H);g.fillStyle="#222";
   const tmax=W-48-CB-10;g.textAlign="left";fit(C.title,tmax,80,700);g.fillText(C.title,24,92);
   fit(mn,tmax,56,300);g.fillText(mn,24,146);if(m2){const t="Strongest view: "+m2;fit(t,tmax,32,300);g.fillText(t,24,190)}

@@ -79,6 +79,8 @@ order: shuffled
 #          Without it, the right-hand end's icon is used.
 #  about:  one sentence explaining the axis. People see it when
 #          they hover over (or tap) the axis icons.
+#  bar from: (optional) a length, e.g. Long. Shorter tests still
+#          use this axis for matches but don't show its bar.
 #  left:  and  right:  give each end as   name | icon | colour
 #
 #  Each question line is:
@@ -239,6 +241,7 @@ Long       | Closed | Releasing open models hands dangerous tools to criminals a
 
 [axis] Alignment
 about: Whether we can make advanced AI reliably do what we want, or whether that may never be solved.
+bar from: Long
 left:  Impossible | shield-off | #795548
 right: Solvable | shield-check | #00bcd4
 
