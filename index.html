@@ -389,26 +389,28 @@ async function card(v,mn,url,LT,m2,cx,cy){
   try{await Promise.all(["700 80px Montserrat","300 50px Montserrat","400 50px Montserrat","48px \"Material Design Icons\""].map(f=>document.fonts.load(f)))}catch(e){}
   const glyph=n=>{const i=document.createElement("i");i.className="mdi mdi-"+n;i.style.cssText="position:absolute;left:-999px";document.body.appendChild(i);const c=getComputedStyle(i,"::before").content;i.remove();return c&&c!="none"?c.replace(/^["']|["']$/g,""):""};
   const fit=(t,max,px,wt)=>{let s=px;g.font=`${wt} ${s}px Montserrat, sans-serif`;while(s>12&&g.measureText(t).width>max){s--;g.font=`${wt} ${s}px Montserrat, sans-serif`}};
+  // Short (only the two compass axes): title + result, site + edition top right, then just a big compass.
   // 8values-style share image, 800 wide: title + result top left, small compass top right,
   // one bar per axis with icon tiles at both ends, site + edition in the footer
-  const ax=C.axes.filter(a=>v.has(a)&&shows(a,LT)),W=800,P=118,S=196,L=22,CB=S+2*L,B0=Math.max(m2?244:178,CB+36),H=B0+(ax.length-1)*P+162,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  const ax=C.axes.filter(a=>v.has(a)&&shows(a,LT)),few=ax.every(a=>a==C.across||a==C.up),W=800,P=118,S=few?440:196,L=few?34:22,CB=S+2*L,top=(m2?212:156)+24,B0=Math.max(m2?244:178,CB+36),H=few?top+CB+24:B0+(ax.length-1)*P+162,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
   g.fillStyle="#eee";g.fillRect(0,0,W,H);g.fillStyle="#222";
-  const tmax=W-48-CB-10;g.textAlign="left";fit(C.title,tmax,80,700);g.fillText(C.title,24,92);
+  const tmax=few?W-48:W-48-CB-10;g.textAlign="left";fit(C.title,few?W-330:tmax,80,700);g.fillText(C.title,24,92);const tw=g.measureText(C.title).width;
   fit(mn,tmax,56,300);g.fillText(mn,24,146);if(m2){const t="Strongest view: "+m2;fit(t,tmax,32,300);g.fillText(t,24,190)}
-  g.textAlign="center";g.fillStyle="#555";const ft=url+"  \u00b7  "+C.lengths[LT]+" Edition";fit(ft,W-48,28,300);g.fillText(ft,W/2,H-24);
+  if(few){g.textAlign="right";fit(url,W-tw-72,30,300);g.fillText(url,W-24,52);g.font="300 30px Montserrat, sans-serif";g.fillText(C.lengths[LT]+" Edition",W-24,88)}
+  else{g.textAlign="center";g.fillStyle="#555";const ft=url+"  \u00b7  "+C.lengths[LT]+" Edition";fit(ft,W-48,28,300);g.fillText(ft,W/2,H-24)}
   // compass, same look as the one on the results page
-  {const m=W-24-CB+L,n=10+L,h=S/2,Ox=m+h,Oy=n+h;
+  {const m=few?(W-S)/2:W-24-CB+L,n=few?top+L:10+L,h=S/2,Ox=m+h,Oy=n+h,fs=few?22:15;
     [["#FF7575",m,n],["#42AAFF",Ox,n],["#9AED97",m,Oy],["#C09AEA",Ox,Oy]].forEach(([f,x,y])=>{g.fillStyle=f;g.fillRect(x,y,h,h)});
-    g.strokeStyle="rgba(255,255,255,.7)";g.lineWidth=1;for(let k=1;k<20;k++){const q=k*S/20;g.beginPath();g.moveTo(m+q,n);g.lineTo(m+q,n+S);g.moveTo(m,n+q);g.lineTo(m+S,n+q);g.stroke()}
-    g.strokeStyle="#000";g.lineWidth=2;g.beginPath();g.moveTo(Ox,n);g.lineTo(Ox,n+S);g.moveTo(m,Oy);g.lineTo(m+S,Oy);g.stroke();g.strokeRect(m,n,S,S);
-    g.fillStyle="#555";g.textAlign="center";g.textBaseline="middle";fit(C.up.ends[1].name,S,15,700);g.fillText(C.up.ends[1].name,Ox,n-L/2);fit(C.up.ends[0].name,S,15,700);g.fillText(C.up.ends[0].name,Ox,n+S+L/2);
-    [[m-L/2,C.across.ends[0].name],[m+S+L/2,C.across.ends[1].name]].forEach(([x,t])=>{fit(t,S,15,700);g.save();g.translate(x,Oy);g.rotate(-Math.PI/2);g.fillText(t,0,0);g.restore()});
-    g.textBaseline="alphabetic";g.fillStyle="#e00";g.strokeStyle="#000";g.lineWidth=2;g.beginPath();g.arc(Ox+cx/100*h,Oy-cy/100*h,9,0,7);g.fill();g.stroke()}
+    g.strokeStyle="rgba(255,255,255,.7)";g.lineWidth=few?1.5:1;for(let k=1;k<20;k++){const q=k*S/20;g.beginPath();g.moveTo(m+q,n);g.lineTo(m+q,n+S);g.moveTo(m,n+q);g.lineTo(m+S,n+q);g.stroke()}
+    g.strokeStyle="#000";g.lineWidth=few?3:2;g.beginPath();g.moveTo(Ox,n);g.lineTo(Ox,n+S);g.moveTo(m,Oy);g.lineTo(m+S,Oy);g.stroke();g.strokeRect(m,n,S,S);
+    g.fillStyle="#555";g.textAlign="center";g.textBaseline="middle";fit(C.up.ends[1].name,S,fs,700);g.fillText(C.up.ends[1].name,Ox,n-L/2);fit(C.up.ends[0].name,S,fs,700);g.fillText(C.up.ends[0].name,Ox,n+S+L/2);
+    [[m-L/2,C.across.ends[0].name],[m+S+L/2,C.across.ends[1].name]].forEach(([x,t])=>{fit(t,S,fs,700);g.save();g.translate(x,Oy);g.rotate(-Math.PI/2);g.fillText(t,0,0);g.restore()});
+    g.textBaseline="alphabetic";g.fillStyle="#e00";g.strokeStyle="#000";g.lineWidth=2;g.beginPath();g.arc(Ox+cx/100*h,Oy-cy/100*h,few?13:9,0,7);g.fill();g.stroke()}
   const T=97,X=26,bx=X+T-6,bw=W-2*bx;
   const tile=(e,x,b)=>{const ty=b-6;g.fillStyle="#222";if(g.roundRect){g.beginPath();g.roundRect(x,ty,T,T+2,8);g.fill()}else g.fillRect(x,ty,T,T+2);g.fillStyle=e.col;g.fillRect(x+6,ty+6,T-12,T-34);
     g.fillStyle="#fff";g.textAlign="center";fit(e.name.toUpperCase(),T-10,16,700);if(g.measureText(e.name.toUpperCase()).width>T-10){let z=12;while(z>7&&(g.font=`700 ${z}px Montserrat, sans-serif`,g.measureText(e.name.toUpperCase()).width>T-10))z--};g.fillText(e.name.toUpperCase(),x+T/2,ty+T-8);
     const gl=e.icon&&glyph(e.icon);if(gl){g.fillStyle="#222";g.font='62px "Material Design Icons"';g.textBaseline="middle";g.fillText(gl,x+T/2,ty+6+(T-34)/2+3);g.textBaseline="alphabetic"}};
-  ax.forEach((a,k)=>{const b=B0+k*P,x=v.get(a),r=(x+100)/2,l=100-r,[e0,e1]=a.ends,lw=bw*l/100;
+  (few?[]:ax).forEach((a,k)=>{const b=B0+k*P,x=v.get(a),r=(x+100)/2,l=100-r,[e0,e1]=a.ends,lw=bw*l/100;
     g.fillStyle="#222";g.textAlign="center";fit(`${a.name} Axis: ${lean(x,x<0?e0:e1)}`,bw,34,300);g.fillText(`${a.name} Axis: ${lean(x,x<0?e0:e1)}`,W/2,b);
     const by=b+6,bh=76;g.fillStyle="#222";g.fillRect(bx,by,bw,bh);
     g.fillStyle=e0.col;g.fillRect(bx,by+6,lw,bh-12);g.fillStyle=e1.col;g.fillRect(bx+lw,by+6,bw-lw,bh-12);g.fillStyle="#222";g.fillRect(bx+lw-3,by+6,6,bh-12);
